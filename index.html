@@ -515,7 +515,7 @@ try {
         ot.splice(Ia, 1);
         continue;
       }
-      var Ya = 1 - Math.pow(1 - Ge, 2.4), me = 6 + Ya * 44, nt = (1 - Ge) * (1 - Ge);
+      var Ya = 1 - Math.pow(1 - Ge, 2.4), me = 6 + Ya * (_e.max ? _e.max - 6 : 44), nt = (1 - Ge) * (1 - Ge);
       ue.save();
       var da = ue.createRadialGradient(_e.x - me * 0.25, _e.y - me * 0.25, me * 0.5, _e.x, _e.y, me + 4);
       da.addColorStop(0, "rgba(255,255,255,0)"), da.addColorStop(0.7, "rgba(220,248,255," + 0.45 * nt + ")"), da.addColorStop(1, "rgba(255,255,255,0)"), ue.strokeStyle = "rgba(255,255,255," + 0.65 * nt + ")", ue.lineWidth = 2 * (1 - Ge * 0.5), ue.beginPath(), ue.arc(_e.x, _e.y, me, Math.PI * 0.85, Math.PI * 1.75), ue.stroke(), ue.strokeStyle = da, ue.lineWidth = 3.5, ue.beginPath(), ue.arc(_e.x, _e.y, me, 0, Math.PI * 2), ue.stroke(), ue.restore();
@@ -523,7 +523,7 @@ try {
     s > 0.04 || ot.length > 0 ? Ho = requestAnimationFrame(L0) : (jt = 0, ue.clearRect(0, 0, window.innerWidth, window.innerHeight));
   }
   function ed(e, a) {
-    u === "moon" && Ie && ($s(Math.round(e / po), Math.round(a / po), -34), ot.push({ x: e, y: a, age: 0, dur: 0.48 }), K0());
+    if (u === "moon" && Ie) { $s(Math.round(e / po), Math.round(a / po), -34); var __st = document.getElementById("stage"), __rc = __st && __st.getBoundingClientRect(), __cx = __rc ? __rc.left + __rc.width / 2 : window.innerWidth / 2, __cy = __rc ? __rc.top + __rc.height / 2 : window.innerHeight / 2, __rr = __rc ? __rc.width * 0.5 : 100, __dd = Math.hypot(e - __cx, a - __cy), __mx = Math.max(50, Math.min(240, __dd - __rr + 16)); ot.push({ x: e, y: a, age: 0, dur: 0.48 + (__mx - 50) * 0.001, max: __mx }); K0(); }
   }
   function q0() {
     Ho && (cancelAnimationFrame(Ho), Ho = null), jt = 0, ot.length = 0, Ie && Ie.fill(0), fo && fo.fill(0), ue && ue.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -2216,6 +2216,12 @@ vec3 _jadeSample(vec3 p, float depth){
           ? { t: "滚一滚鼠标滚轮", x: "把鼠标移到月亮上，前后滚动滚轮，月亮就会跟着前后滚动。" }
           : { t: "滚一滚鼠标滚轮", x: "把鼠标移到玉球上，前后滚动滚轮，玉球就会跟着前后滚动。" };
       } },
+    { trigger: "water", show: isMoon,
+      copy: function () {
+        return isFront()
+          ? { t: "点一点水面", x: "点一下水面，会泛起涟漪，还会听到水滴的声音。" }
+          : { t: "点一点水面", x: "点一下月亮旁边的水面，会泛起涟漪，还会听到水滴的声音。" };
+      } },
     { trigger: "view",
       copy: function () {
         if (isMoon()) {
@@ -2226,12 +2232,6 @@ vec3 _jadeSample(vec3 p, float depth){
         return isFront()
           ? { t: "长按金箔环回到俯视", x: "按住玉球周围的金箔环别动，等半秒回到俯视。" }
           : { t: "长按金箔环看 3D", x: "按住玉球周围的金箔环别动，等半秒切到 3D 正视图。" };
-      } },
-    { trigger: "water", show: isMoon,
-      copy: function () {
-        return isFront()
-          ? { t: "点一点水面", x: "点一下水面，会泛起涟漪，还会听到水滴的声音。" }
-          : { t: "点一点水面", x: "点一下月亮旁边的水面，会泛起涟漪，还会听到水滴的声音。" };
       } },
     { trigger: "theme",
       copy: function () {

@@ -202,7 +202,7 @@ try {
     } catch (i) {
     }
   }
-  var D0 = {}, V0 = { fish: "clownfish", star: "starfish", octopus: "octopus", crab: "crab", turtle: "turtle", scallop: "shell" }, Vs = Promise.all(Object.keys(V0).map(function(e) {
+  var D0 = {}, V0 = { fish: "clownfish", star: "starfish", shrimp: "shrimp", octopus: "octopus", crab: "crab", turtle: "turtle", scallop: "shell" }, Vs = Promise.all(Object.keys(V0).map(function(e) {
     return new Promise(function(a) {
       var n = new Image();
       n.onload = function() {
@@ -338,7 +338,7 @@ try {
     function a(k, z, A) {
       for (var E = -512; E <= 512; E += 512) for (var y = -512; y <= 512; y += 512) k(z + E, A + y);
     }
-    var n = ["fish", "star", "scallop", "octopus", "crab", "turtle"], i = 50;
+    var n = ["fish", "star", "shrimp", "scallop", "octopus", "crab", "turtle"], i = 50;
     function l(k, z, A, E) {
       var y = Math.abs(k - A), re = Math.abs(z - E);
       return y > 256 && (y = 512 - y), re > 256 && (re = 512 - re), y * y + re * re;
@@ -371,7 +371,7 @@ try {
     Fs();
   }), qo = document.getElementById("bg"), Ha = qo.getContext("2d");
   qo.style.opacity = "0";
-  var Xa = 110, Ns = 110, Ys = 260, Zs = 768, Js = 6, E0 = 0.85, Us = ["fish", "star", "scallop", "octopus", "crab", "turtle"], j0 = { star: 1.3 };
+  var Xa = 110, Ns = 110, Ys = 260, Zs = 768, Js = 6, E0 = 0.85, Us = ["fish", "star", "shrimp", "scallop", "octopus", "crab", "turtle"], j0 = { star: 1.3, shrimp: 1.3 };
   function Ks(e, a, n) {
     var i = Ha;
     i.save(), i.translate(e, a), i.rotate(n), i.beginPath(), i.arc(0, 0, Xa, 0, Math.PI * 2), i.fillStyle = "#2fa8dd", i.fill();

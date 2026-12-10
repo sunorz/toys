@@ -1459,7 +1459,12 @@ vec3 _jadeSample(vec3 p, float depth){
     }
     function El(t, r) {
       if (u !== "moon") return false;
-      var c = ne.getBoundingClientRect(), p = c.left + c.width / 2, T = c.top + c.height / 2, b = Math.hypot(t - p, r - T);
+      var c = ne.getBoundingClientRect();
+      if (E === "front") {
+        pt.x = (t - c.left) / c.width * 2 - 1, pt.y = -((r - c.top) / c.height) * 2 + 1, sr.setFromCamera(pt, z);
+        return sr.intersectObjects([Po], false).length > 0;
+      }
+      var p = c.left + c.width / 2, T = c.top + c.height / 2, b = Math.hypot(t - p, r - T);
       return b >= c.width * 0.28 && b <= c.width * 0.5;
     }
     window.__moonHitTest = function(t, r) {
@@ -2173,6 +2178,7 @@ vec3 _jadeSample(vec3 p, float depth){
     return { w: c.width, d: Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2)) };
   }
   function onBall(e) { var g = geom(e); return g.d < g.w * 0.3; }
+  function waterOutside(e) { var g = geom(e); return g.d > g.w * (isFront() ? 0.2 : 0.3); }
   function onRing(e) { var g = geom(e); return g.d >= g.w * 0.28 && g.d <= g.w * 0.5; }
   function inChrome(e) { return !!(e.target && e.target.closest && (e.target.closest("#guide") || e.target.closest("#corner"))); }
 
@@ -2321,7 +2327,7 @@ vec3 _jadeSample(vec3 p, float depth){
     if (!box.hidden && !completing && !inChrome(e) && cur() === "water" && isMoon() && downPos) {
       var moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y),
           dt = performance.now() - downPos.t;
-      if (moved < 10 && dt < 500 && !onBall(e)) complete();
+      if (moved < 10 && dt < 500 && waterOutside(e)) complete();
     }
     resetMoves();
   });

@@ -1783,7 +1783,7 @@ vec3 _jadeSample(vec3 p, float depth){
               var Uo = mc();
               if (Uo) {
                 var lo = _r[Math.floor(Math.random() * _r.length)];
-                lo.divePlan = Uo, lo.bezier = null, lo.plungeX = Uo.entryX, lo.plungeZ = Uo.entryZ, lo.stunt = "aim", lo.water = true, lo.splashedIn = false, lo.stuntT = 10, lo.target = { x: Uo.appX, y: Uo.appY, z: Uo.appZ }, window.__moonStuntNext = le + 28;
+                lo.divePlan = Uo, lo.bezier = null, lo.plungeX = Uo.entryX, lo.plungeZ = Uo.entryZ, lo.stunt = "aim", lo.water = true, lo.splashedIn = false, lo.stuntT = 10, lo.target = { x: Uo.appX, y: Uo.appY, z: Uo.appZ }, window.__moonStuntNext = le + 30;
               } else window.__moonStuntNext = le + 3;
             } else window.__moonStuntNext = le + 2;
           }
@@ -2152,10 +2152,15 @@ vec3 _jadeSample(vec3 p, float depth){
       switchBtn = document.getElementById("switchBtn"),
       musicBtn = document.getElementById("musicBtn"),
       i = 0, completing = false, front = false,
-      rubMoved = 0, rubLast = null, dragStart = null, dragMoved = 0, downOnBall = false;
+      rubMoved = 0, rubLast = null, dragStart = null, dragMoved = 0, downOnBall = false,
+      downPos = null;
 
   function isMoon() { return document.body.classList.contains("moon-theme"); }
   function isFront() { return document.body.classList.contains("cam-front"); }
+  function isMuted() {
+    if (musicBtn) return musicBtn.classList.contains("muted");
+    try { return localStorage.getItem("moon:soundOn") !== "1"; } catch (e) { return true; }
+  }
   function geom(e) {
     var c = stage.getBoundingClientRect();
     return { w: c.width, d: Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2)) };
@@ -2165,6 +2170,10 @@ vec3 _jadeSample(vec3 p, float depth){
   function inChrome(e) { return !!(e.target && e.target.closest && (e.target.closest("#guide") || e.target.closest("#corner"))); }
 
   var steps = [
+    { trigger: "sound", show: isMuted,
+      copy: function () {
+        return { t: "先把声音打开", x: "点右上角的音乐按钮，先把声音打开，这样后面的按压声、摩擦声、水滴声才听得到。" };
+      } },
     { trigger: "press",
       copy: function () {
         return isMoon()
@@ -2179,8 +2188,8 @@ vec3 _jadeSample(vec3 p, float depth){
             : { t: "搓一搓游泳圈", x: "搓一搓月亮周围的游泳圈，会听到摩擦的声音。" };
         }
         return isFront()
-          ? { t: "长按金环回到俯视", x: "按住玉球周围的金环别动，等半秒回到俯视。" }
-          : { t: "长按金环看 3D", x: "按住玉球周围的金环别动，等半秒切到 3D 正视图。" };
+          ? { t: "长按金箔环回到俯视", x: "按住玉球周围的金箔环别动，等半秒回到俯视。" }
+          : { t: "长按金箔环看 3D", x: "按住玉球周围的金箔环别动，等半秒切到 3D 正视图。" };
       } },
     { trigger: "spin",
       copy: function () {
@@ -2196,8 +2205,14 @@ vec3 _jadeSample(vec3 p, float depth){
             : { t: "长按游泳圈看 3D", x: "按住月亮周围的游泳圈别动，等半秒切到 3D 正视图。" };
         }
         return isFront()
-          ? { t: "长按金环回到俯视", x: "按住玉球周围的金环别动，等半秒回到俯视。" }
-          : { t: "长按金环看 3D", x: "按住玉球周围的金环别动，等半秒切到 3D 正视图。" };
+          ? { t: "长按金箔环回到俯视", x: "按住玉球周围的金箔环别动，等半秒回到俯视。" }
+          : { t: "长按金箔环看 3D", x: "按住玉球周围的金箔环别动，等半秒切到 3D 正视图。" };
+      } },
+    { trigger: "water", show: isMoon,
+      copy: function () {
+        return isFront()
+          ? { t: "点一点水面", x: "点一下水面，会泛起涟漪，还会听到水滴的声音。" }
+          : { t: "点一点水面", x: "点一下月亮旁边的水面，会泛起涟漪，还会听到水滴的声音。" };
       } },
     { trigger: "theme",
       copy: function () {
@@ -2205,23 +2220,32 @@ vec3 _jadeSample(vec3 p, float depth){
           ? { t: "换个主题", x: "点右上角的「切换」，换成玉石主题试试。" }
           : { t: "换个主题", x: "点右上角的「切换」，换回月亮主题试试。" };
       } },
-    { trigger: "music",
+    { trigger: "none",
       copy: function () {
-        return { t: "声音开关", x: "点右上角的音乐按钮可以开关音效。好了，去玩吧！" };
+        return { t: "好了，去玩吧！", x: "这些就是全部玩法了，剩下的慢慢玩吧。" };
       } }
   ];
 
+  function app(s) { return !s.show || s.show(); }
+  function vis() { return steps.filter(app); }
+  function isLast() { return steps[i] === vis()[vis().length - 1]; }
+  function nextIdx(n) {
+    for (var k = n + 1; k < steps.length; k++) if (app(steps[k])) return k;
+    return -1;
+  }
   function done() { try { localStorage.setItem("moon:guide", "done"); } catch (e) {} }
   function render() {
-    var c = steps[i].copy();
+    var c = steps[i].copy(), v = vis(), pos = v.indexOf(steps[i]);
     title.textContent = c.t;
     text.textContent = c.x;
-    dots.innerHTML = steps.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
-    next.textContent = i === steps.length - 1 ? "开始玩" : "下一步";
+    dots.innerHTML = v.map(function (_, k) { return '<i class="' + (k === pos ? "on" : "") + '"></i>'; }).join("");
+    next.textContent = isLast() ? "开始玩" : "下一步";
   }
-  function resetMoves() { rubMoved = 0; rubLast = null; dragStart = null; dragMoved = 0; downOnBall = false; }
+  function resetMoves() { rubMoved = 0; rubLast = null; dragStart = null; dragMoved = 0; downOnBall = false; downPos = null; }
   function show(n) {
-    i = n;
+    var k = n < 0 ? -1 : (app(steps[n]) ? n : nextIdx(n));
+    if (k < 0) { hide(true); return; }
+    i = k;
     completing = false;
     resetMoves();
     render();
@@ -2234,14 +2258,15 @@ vec3 _jadeSample(vec3 p, float depth){
     var n = i;
     setTimeout(function () {
       if (box.hidden || i !== n) { completing = false; return; }
-      if (n >= steps.length - 1) { hide(true); return; }
-      show(n + 1);
+      if (isLast()) { hide(true); return; }
+      show(nextIdx(n));
     }, 350);
   }
   function cur() { return steps[i].trigger; }
 
   document.addEventListener("pointerdown", function (e) {
     if (box.hidden || completing || inChrome(e)) return;
+    downPos = { x: e.clientX, y: e.clientY, t: performance.now() };
     if (cur() === "press" && onBall(e)) { complete(); return; }
     if (cur() === "spin" && onBall(e)) { downOnBall = true; dragStart = { x: e.clientX, y: e.clientY }; dragMoved = 0; }
   });
@@ -2258,10 +2283,17 @@ vec3 _jadeSample(vec3 p, float depth){
       if (dragMoved > 30) complete();
     }
   });
-  document.addEventListener("pointerup", function () { resetMoves(); });
+  document.addEventListener("pointerup", function (e) {
+    if (!box.hidden && !completing && !inChrome(e) && cur() === "water" && isMoon() && downPos) {
+      var moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y),
+          dt = performance.now() - downPos.t;
+      if (moved < 10 && dt < 500 && !onBall(e)) complete();
+    }
+    resetMoves();
+  });
   document.addEventListener("pointercancel", function () { resetMoves(); });
   switchBtn.addEventListener("click", function () { if (!box.hidden && !completing && cur() === "theme") complete(); });
-  musicBtn.addEventListener("click", function () { if (!box.hidden && !completing && cur() === "music") complete(); });
+  musicBtn.addEventListener("click", function () { if (!box.hidden && !completing && cur() === "sound") complete(); });
   new MutationObserver(function () {
     if (box.hidden || completing) return;
     var f = isFront();
@@ -2269,11 +2301,12 @@ vec3 _jadeSample(vec3 p, float depth){
       front = f;
       if (cur() === "view" || (cur() === "ring" && !isMoon())) { complete(); return; }
     }
+    if (!app(steps[i])) { show(i); return; }
     render();
   }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   front = isFront();
 
-  next.addEventListener("click", function () { i === steps.length - 1 ? hide(true) : show(i + 1); });
+  next.addEventListener("click", function () { isLast() ? hide(true) : show(nextIdx(i)); });
   skip.addEventListener("click", function () { hide(true); });
   help.addEventListener("click", function () { box.hidden ? show(0) : hide(false); });
   try { if (localStorage.getItem("moon:guide") !== "done") show(0); } catch (e) { show(0); }

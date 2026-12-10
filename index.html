@@ -1099,12 +1099,12 @@ varying float vWaveH;
         var sc = document.createElement("canvas");
         sc.width = 160, sc.height = 160;
         var sx = sc.getContext("2d");
-        sx.translate(71, 89), ci(sx, "shrimp", 2);
+        sx.translate(71, 92), ci(sx, "shrimp", 3);
         var sp = new e.CanvasTexture(sc);
         sp.colorSpace = e.SRGBColorSpace;
         var sT = new e.MeshBasicMaterial({ map: sp, transparent: true, opacity: y, depthWrite: false });
-        var sB = new e.Mesh(new e.PlaneGeometry(0.6, 0.6), sT);
-        sB.position.set(0.6, -1, -0.7), sB.rotation.y = Math.atan2(8.4, 10.8), sB.renderOrder = 1, oe.add(sB), hl.push({ mesh: sB, mat: sT, depth: 1.8 / 2.8 });
+        var sB = new e.Mesh(new e.PlaneGeometry(0.8, 0.8), sT);
+        sB.position.set(-0.6, -1, -0.8), sB.rotation.y = Math.atan2(8.4, 10.8), sB.renderOrder = 1, oe.add(sB), hl.push({ mesh: sB, mat: sT, depth: 1.8 / 2.8 });
       }
       t.forEach(function(c) {
         r.load(c.src, function(p) {

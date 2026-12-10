@@ -2153,10 +2153,17 @@ vec3 _jadeSample(vec3 p, float depth){
       musicBtn = document.getElementById("musicBtn"),
       i = 0, completing = false, front = false,
       rubMoved = 0, rubLast = null, dragStart = null, dragMoved = 0, downOnBall = false,
-      downPos = null;
+      downPos = null, twistPts = new Map(), twistLast = null, twistMoved = 0;
 
   function isMoon() { return document.body.classList.contains("moon-theme"); }
   function isFront() { return document.body.classList.contains("cam-front"); }
+  function isTouch() {
+    try {
+      if (window.matchMedia("(pointer: coarse)").matches) return true;
+      if (window.matchMedia("(pointer: fine)").matches) return false;
+    } catch (e) {}
+    return (navigator.maxTouchPoints || 0) > 0;
+  }
   function isMuted() {
     if (musicBtn) return musicBtn.classList.contains("muted");
     try { return localStorage.getItem("moon:soundOn") !== "1"; } catch (e) { return true; }
@@ -2196,6 +2203,18 @@ vec3 _jadeSample(vec3 p, float depth){
         return isMoon()
           ? { t: "转一转月亮", x: "拖动月亮转着它，还会听到滚动的声音。" }
           : { t: "转一转玉球", x: "拖动玉球转着它，还会听到滚动的声音。" };
+      } },
+    { trigger: "twist", show: isTouch,
+      copy: function () {
+        return isMoon()
+          ? { t: "双指转一转月亮", x: "双指按住月亮，转一转，月亮就会跟着水平旋转。" }
+          : { t: "双指转一转玉球", x: "双指按住玉球，转一转，玉球就会跟着水平旋转。" };
+      } },
+    { trigger: "wheel", show: function () { return !isTouch(); },
+      copy: function () {
+        return isMoon()
+          ? { t: "滚一滚鼠标滚轮", x: "把鼠标移到月亮上，前后滚动滚轮，月亮就会跟着前后滚动。" }
+          : { t: "滚一滚鼠标滚轮", x: "把鼠标移到玉球上，前后滚动滚轮，玉球就会跟着前后滚动。" };
       } },
     { trigger: "view",
       copy: function () {
@@ -2241,7 +2260,11 @@ vec3 _jadeSample(vec3 p, float depth){
     dots.innerHTML = v.map(function (_, k) { return '<i class="' + (k === pos ? "on" : "") + '"></i>'; }).join("");
     next.textContent = isLast() ? "开始玩" : "下一步";
   }
-  function resetMoves() { rubMoved = 0; rubLast = null; dragStart = null; dragMoved = 0; downOnBall = false; downPos = null; }
+  function twistAngle() {
+    var p = Array.from(twistPts.values());
+    return Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x);
+  }
+  function resetMoves() { rubMoved = 0; rubLast = null; dragStart = null; dragMoved = 0; downOnBall = false; downPos = null; twistPts.clear(); twistLast = null; twistMoved = 0; }
   function show(n) {
     var k = n < 0 ? -1 : (app(steps[n]) ? n : nextIdx(n));
     if (k < 0) { hide(true); return; }
@@ -2267,11 +2290,22 @@ vec3 _jadeSample(vec3 p, float depth){
   document.addEventListener("pointerdown", function (e) {
     if (box.hidden || completing || inChrome(e)) return;
     downPos = { x: e.clientX, y: e.clientY, t: performance.now() };
+    twistPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (twistPts.size === 2 && cur() === "twist") { twistLast = twistAngle(); twistMoved = 0; }
     if (cur() === "press" && onBall(e)) { complete(); return; }
     if (cur() === "spin" && onBall(e)) { downOnBall = true; dragStart = { x: e.clientX, y: e.clientY }; dragMoved = 0; }
   });
   document.addEventListener("pointermove", function (e) {
     if (box.hidden || completing || inChrome(e)) return;
+    if (twistPts.has(e.pointerId)) twistPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (cur() === "twist" && twistPts.size === 2 && twistLast !== null) {
+      var a = twistAngle(), d = a - twistLast;
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      twistMoved += Math.abs(d);
+      twistLast = a;
+      if (twistMoved > 0.4) { complete(); return; }
+    }
     if (cur() === "ring" && isMoon() && !isFront() && onRing(e)) {
       if (rubLast) rubMoved += Math.hypot(e.clientX - rubLast.x, e.clientY - rubLast.y);
       rubLast = { x: e.clientX, y: e.clientY };
@@ -2294,6 +2328,7 @@ vec3 _jadeSample(vec3 p, float depth){
   document.addEventListener("pointercancel", function () { resetMoves(); });
   switchBtn.addEventListener("click", function () { if (!box.hidden && !completing && cur() === "theme") complete(); });
   musicBtn.addEventListener("click", function () { if (!box.hidden && !completing && cur() === "sound") complete(); });
+  stage.addEventListener("wheel", function (e) { if (!box.hidden && !completing && cur() === "wheel" && onBall(e)) complete(); }, { passive: true });
   new MutationObserver(function () {
     if (box.hidden || completing) return;
     var f = isFront();

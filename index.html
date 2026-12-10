@@ -1104,7 +1104,7 @@ varying float vWaveH;
         sp.colorSpace = e.SRGBColorSpace;
         var sT = new e.MeshBasicMaterial({ map: sp, transparent: true, opacity: y, depthWrite: false });
         var sB = new e.Mesh(new e.PlaneGeometry(0.8, 0.8), sT);
-        sB.position.set(1, 0.3, 0.9), sB.rotation.y = Math.atan2(8.4, 10.8), sB.renderOrder = 1, oe.add(sB), hl.push({ mesh: sB, mat: sT, depth: 0.5 / 2.8 });
+        sB.position.set(1, -0.2, 0.9), sB.rotation.y = Math.atan2(8.4, 10.8), sB.renderOrder = 1, oe.add(sB), hl.push({ mesh: sB, mat: sT, depth: 1 / 2.8 });
       }
       t.forEach(function(c) {
         r.load(c.src, function(p) {

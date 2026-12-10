@@ -1,0 +1,6 @@
+{
+  "name": "玩具",
+  "description": "玩具网页项目",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

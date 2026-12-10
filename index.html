@@ -2141,30 +2141,138 @@ vec3 _jadeSample(vec3 p, float depth){
 </script>
 <div id="copyright">© 2026 Sunplace</div><div id="guide" hidden><div id="guideCard"><div id="guideTitle"></div><div id="guideText"></div><div id="guideDots"></div><div id="guideBtns"><button id="guideSkip" type="button">跳过</button><button id="guideNext" type="button">下一步</button></div></div></div><script>
 (function () {
-  var steps = [
-    { t: "按住月亮球", x: "按住中间的月亮球，它会沉下去；松手就弹回来。解压，就靠这一按。" },
-    { t: "换个主题", x: "点右上角的「切换」，可以在月亮和玉石两个主题之间换换心情。" },
-    { t: "长按金环看 3D", x: "按住月亮周围的金环别动，等半秒切到 3D 正视图；在 3D 里拖动背景可以转着看，再长按一次金环回到俯视。" },
-    { t: "声音开关", x: "点右上角的音乐按钮可以开关音效。好了，去玩吧！" }
-  ];
-  var box = document.getElementById("guide"),
+  var stage = document.getElementById("stage"),
+      box = document.getElementById("guide"),
       title = document.getElementById("guideTitle"),
       text = document.getElementById("guideText"),
       dots = document.getElementById("guideDots"),
       next = document.getElementById("guideNext"),
       skip = document.getElementById("guideSkip"),
       help = document.getElementById("guideBtn"),
-      i = 0;
+      switchBtn = document.getElementById("switchBtn"),
+      musicBtn = document.getElementById("musicBtn"),
+      i = 0, completing = false, front = false,
+      rubMoved = 0, rubLast = null, dragStart = null, dragMoved = 0, downOnBall = false;
+
+  function isMoon() { return document.body.classList.contains("moon-theme"); }
+  function isFront() { return document.body.classList.contains("cam-front"); }
+  function geom(e) {
+    var c = stage.getBoundingClientRect();
+    return { w: c.width, d: Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2)) };
+  }
+  function onBall(e) { var g = geom(e); return g.d < g.w * 0.3; }
+  function onRing(e) { var g = geom(e); return g.d >= g.w * 0.28 && g.d <= g.w * 0.5; }
+  function inChrome(e) { return !!(e.target && e.target.closest && (e.target.closest("#guide") || e.target.closest("#corner"))); }
+
+  var steps = [
+    { trigger: "press",
+      copy: function () {
+        return isMoon()
+          ? { t: "按住月亮球", x: "按住中间的月亮球，它会沉进水里；松手弹回来，还会听到按压的声音。" }
+          : { t: "按住玉球", x: "按住中间的玉球，它会沉下去；松手弹回来，还会听到按压的声音。" };
+      } },
+    { trigger: "ring",
+      copy: function () {
+        if (isMoon()) {
+          return isFront()
+            ? { t: "先回到俯视", x: "先长按游泳圈回到俯视，再搓一搓它，会听到摩擦的声音。" }
+            : { t: "搓一搓游泳圈", x: "搓一搓月亮周围的游泳圈，会听到摩擦的声音。" };
+        }
+        return isFront()
+          ? { t: "长按金环回到俯视", x: "按住玉球周围的金环别动，等半秒回到俯视。" }
+          : { t: "长按金环看 3D", x: "按住玉球周围的金环别动，等半秒切到 3D 正视图。" };
+      } },
+    { trigger: "spin",
+      copy: function () {
+        return isMoon()
+          ? { t: "转一转月亮球", x: "拖动月亮球转着它，还会听到滚动的声音。" }
+          : { t: "转一转玉球", x: "拖动玉球转着它，还会听到滚动的声音。" };
+      } },
+    { trigger: "view",
+      copy: function () {
+        if (isMoon()) {
+          return isFront()
+            ? { t: "长按游泳圈回到俯视", x: "按住月亮周围的游泳圈别动，等半秒回到俯视。" }
+            : { t: "长按游泳圈看 3D", x: "按住月亮周围的游泳圈别动，等半秒切到 3D 正视图。" };
+        }
+        return isFront()
+          ? { t: "长按金环回到俯视", x: "按住玉球周围的金环别动，等半秒回到俯视。" }
+          : { t: "长按金环看 3D", x: "按住玉球周围的金环别动，等半秒切到 3D 正视图。" };
+      } },
+    { trigger: "theme",
+      copy: function () {
+        return isMoon()
+          ? { t: "换个主题", x: "点右上角的「切换」，换成玉石主题试试。" }
+          : { t: "换个主题", x: "点右上角的「切换」，换回月亮主题试试。" };
+      } },
+    { trigger: "music",
+      copy: function () {
+        return { t: "声音开关", x: "点右上角的音乐按钮可以开关音效。好了，去玩吧！" };
+      } }
+  ];
+
   function done() { try { localStorage.setItem("moon:guide", "done"); } catch (e) {} }
-  function show(n) {
-    i = n;
-    title.textContent = steps[i].t;
-    text.textContent = steps[i].x;
+  function render() {
+    var c = steps[i].copy();
+    title.textContent = c.t;
+    text.textContent = c.x;
     dots.innerHTML = steps.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
     next.textContent = i === steps.length - 1 ? "开始玩" : "下一步";
+  }
+  function resetMoves() { rubMoved = 0; rubLast = null; dragStart = null; dragMoved = 0; downOnBall = false; }
+  function show(n) {
+    i = n;
+    completing = false;
+    resetMoves();
+    render();
     box.hidden = false;
   }
   function hide(mark) { box.hidden = true; if (mark) done(); }
+  function complete() {
+    if (box.hidden || completing) return;
+    completing = true;
+    var n = i;
+    setTimeout(function () {
+      if (box.hidden || i !== n) { completing = false; return; }
+      if (n >= steps.length - 1) { hide(true); return; }
+      show(n + 1);
+    }, 350);
+  }
+  function cur() { return steps[i].trigger; }
+
+  document.addEventListener("pointerdown", function (e) {
+    if (box.hidden || completing || inChrome(e)) return;
+    if (cur() === "press" && onBall(e)) { complete(); return; }
+    if (cur() === "spin" && onBall(e)) { downOnBall = true; dragStart = { x: e.clientX, y: e.clientY }; dragMoved = 0; }
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (box.hidden || completing || inChrome(e)) return;
+    if (cur() === "ring" && isMoon() && !isFront() && onRing(e)) {
+      if (rubLast) rubMoved += Math.hypot(e.clientX - rubLast.x, e.clientY - rubLast.y);
+      rubLast = { x: e.clientX, y: e.clientY };
+      if (rubMoved > 40) { complete(); return; }
+    } else { rubLast = null; }
+    if (cur() === "spin" && downOnBall && dragStart) {
+      dragMoved += Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
+      dragStart = { x: e.clientX, y: e.clientY };
+      if (dragMoved > 30) complete();
+    }
+  });
+  document.addEventListener("pointerup", function () { resetMoves(); });
+  document.addEventListener("pointercancel", function () { resetMoves(); });
+  switchBtn.addEventListener("click", function () { if (!box.hidden && !completing && cur() === "theme") complete(); });
+  musicBtn.addEventListener("click", function () { if (!box.hidden && !completing && cur() === "music") complete(); });
+  new MutationObserver(function () {
+    if (box.hidden || completing) return;
+    var f = isFront();
+    if (f !== front) {
+      front = f;
+      if (cur() === "view" || (cur() === "ring" && !isMoon())) { complete(); return; }
+    }
+    render();
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  front = isFront();
+
   next.addEventListener("click", function () { i === steps.length - 1 ? hide(true) : show(i + 1); });
   skip.addEventListener("click", function () { hide(true); });
   help.addEventListener("click", function () { box.hidden ? show(0) : hide(false); });

@@ -924,7 +924,7 @@ try {
     var A = { top: { pos: [0, 5.5, 1e-3], up: [0, 0, -1], look: [0, 0, 0] }, front: { pos: [8.4, 6, 10.8], up: [0, 1, 0], look: [0, 0, 0] } }, E = "top", y = 0, re = 0, H = null;
     function Ae() {
       var t = E === "top" ? "front" : "top", r = A[t], c = A[E];
-      t === "front" ? document.body.classList.add("cam-front") : document.body.classList.remove("cam-front");
+      t === "front" ? document.body.classList.add("cam-front") : document.body.classList.remove("cam-front");(function(){var b=document.getElementById("bg");if(!b)return;b.style.transition="none";b.style.opacity="0";void b.offsetWidth;setTimeout(function(){b.style.transition="";if(t==="top")b.style.opacity="1";},700);})();
       var p = window.__moonCubeGroup;
       p && t === "front" && (p.visible = true, window.__moonTankMoonGroup && (window.__moonTankMoonGroup.visible = u !== "wood"), window.__moonTankWoodGroup && (window.__moonTankWoodGroup.visible = u === "wood")), re = t === "front" ? 1 : 0, H = { t0: performance.now(), dur: 700, fromPos: z.position.clone(), fromUp: z.up.clone(), fromLook: new e.Vector3(c.look[0], c.look[1], c.look[2]), toPos: new e.Vector3(r.pos[0], r.pos[1], r.pos[2]), toUp: new e.Vector3(r.up[0], r.up[1], r.up[2]), toLook: new e.Vector3(r.look[0], r.look[1], r.look[2]), fromOp: 0, toOp: 0, fromPondOp: 0, toPondOp: 0 }, E = t, window.__moonCamView = E, Ke = true;
     }

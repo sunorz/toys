@@ -634,6 +634,22 @@ try {
     var loopStart = Math.min(buf.duration * 0.25, (first + Math.floor(sr * 0.018)) / sr);
     var loopEnd = Math.max(loopStart + 0.15, (last - Math.floor(sr * 0.018)) / sr);
     loopEnd = Math.min(buf.duration - 0.005, loopEnd);
+    // Snap the loop points to zero crossings in the same direction (- to +),
+    // so the waveform value is ~0 at both ends and the loop wraps with no
+    // step. Without this the loop jumps (moon-roll: -0.08 to +0.07, a 0.15
+    // step) and you hear a periodic click every loop (~2.4s).
+    var zeroCrossNear = function (t) {
+      var c = Math.round(t * sr), win = Math.floor(sr * 0.1), best = -1, bestD = 1e9;
+      for (var i = Math.max(1, c - win); i <= Math.min(len - 2, c + win); i++) {
+        if (ch[i] <= 0 && ch[i + 1] > 0) {
+          var d = Math.abs(i - c);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+      }
+      return best >= 0 ? best / sr : t;
+    };
+    var ls = zeroCrossNear(loopStart), le = zeroCrossNear(loopEnd);
+    if (le - ls >= 0.15) { loopStart = ls; loopEnd = le; }
     return { buf: buf, onset: onset, loopStart: loopStart, loopEnd: loopEnd };
   }
   function decodeOneSfx(k) {

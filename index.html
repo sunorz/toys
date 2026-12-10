@@ -158,13 +158,27 @@ body.moon-theme #bg {
   text-shadow: 0 1px 4px rgba(0, 0, 0, .25);
   white-space: nowrap;
 }
+
+#guideBtn { font-size: 22px; font-weight: 700; color: #fff; line-height: 1; }
+#guide { position: fixed; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 20; width: min(340px, calc(100vw - 32px)); }
+#guide[hidden] { display: none; }
+#guideCard { background: rgba(16, 28, 40, .86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.22); border-radius: 18px; padding: 16px 18px 14px; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.35); animation: guideUp .35s ease; }
+@keyframes guideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+#guideTitle { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+#guideText { font-size: 14px; line-height: 1.65; color: rgba(255,255,255,.92); }
+#guideDots { display: flex; gap: 6px; justify-content: center; margin: 12px 0 10px; }
+#guideDots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); }
+#guideDots i.on { background: #fff; }
+#guideBtns { display: flex; justify-content: space-between; align-items: center; }
+#guideSkip { background: none; border: none; color: rgba(255,255,255,.65); font-size: 14px; padding: 8px 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#guideNext { background: #fff; color: #123; border: none; border-radius: 999px; font-size: 14px; font-weight: 700; padding: 9px 18px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 </style></head><body><script>
 try {
   var _t = localStorage.getItem("moon:theme");
   document.body.style.background = _t === "wood" ? "#0B4A30" : "#2fa8dd";
 } catch (o) {
 }
-</script><canvas id="bg"></canvas><canvas id="ripples"></canvas><div id="corner"><button id="musicBtn" aria-label="音乐开关" title="音乐开关"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#ffffff" d="M4 9v6h4l5 4V5L8 9H4z"/><g class="waves" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="mute-x" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M16.5 9.5l5 5"/><path d="M21.5 9.5l-5 5"/></g></svg></button><button id="switchBtn" aria-label="切换" title="切换"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="M16 21l4-4-4-4"/><path d="M20 17H4"/></svg></button></div><div id="stage"><canvas id="gl"></canvas><canvas id="cv2d"></canvas></div><script>
+</script><canvas id="bg"></canvas><canvas id="ripples"></canvas><div id="corner"><button id="musicBtn" aria-label="音乐开关" title="音乐开关"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#ffffff" d="M4 9v6h4l5 4V5L8 9H4z"/><g class="waves" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="mute-x" stroke="#ffffff" stroke-width="2" stroke-linecap="round"><path d="M16.5 9.5l5 5"/><path d="M21.5 9.5l-5 5"/></g></svg></button><button id="switchBtn" aria-label="切换" title="切换"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="M16 21l4-4-4-4"/><path d="M20 17H4"/></svg></button><button id="guideBtn" aria-label="玩法引导" title="玩法引导">?</button></div><div id="stage"><canvas id="gl"></canvas><canvas id="cv2d"></canvas></div><script>
 (function() {
   var ne = document.getElementById("stage"), u = "moon";
   try {
@@ -2124,4 +2138,36 @@ vec3 _jadeSample(vec3 p, float depth){
     }, { once: true });
   }
 })();
-</script><div id="copyright">© 2026 Sunplace</div></body></html>
+</script>
+<script>
+(function () {
+  var steps = [
+    { t: "按住月亮球", x: "按住中间的月亮球，它会沉下去；松手就弹回来。解压，就靠这一按。" },
+    { t: "换个主题", x: "点右上角的「切换」，可以在月亮和玉石两个主题之间换换心情。" },
+    { t: "长按金环看 3D", x: "按住月亮周围的金环别动，等半秒切到 3D 正视图；在 3D 里拖动背景可以转着看，再长按一次金环回到俯视。" },
+    { t: "声音开关", x: "点右上角的音乐按钮可以开关音效。好了，去玩吧！" }
+  ];
+  var box = document.getElementById("guide"),
+      title = document.getElementById("guideTitle"),
+      text = document.getElementById("guideText"),
+      dots = document.getElementById("guideDots"),
+      next = document.getElementById("guideNext"),
+      skip = document.getElementById("guideSkip"),
+      help = document.getElementById("guideBtn"),
+      i = 0;
+  function done() { try { localStorage.setItem("moon:guide", "done"); } catch (e) {} }
+  function show(n) {
+    i = n;
+    title.textContent = steps[i].t;
+    text.textContent = steps[i].x;
+    dots.innerHTML = steps.map(function (_, k) { return '<i class="' + (k === i ? "on" : "") + '"></i>'; }).join("");
+    next.textContent = i === steps.length - 1 ? "开始玩" : "下一步";
+    box.hidden = false;
+  }
+  function hide(mark) { box.hidden = true; if (mark) done(); }
+  next.addEventListener("click", function () { i === steps.length - 1 ? hide(true) : show(i + 1); });
+  skip.addEventListener("click", function () { hide(true); });
+  help.addEventListener("click", function () { box.hidden ? show(0) : hide(false); });
+  try { if (localStorage.getItem("moon:guide") !== "done") show(0); } catch (e) { show(0); }
+})();
+</script><div id="copyright">© 2026 Sunplace</div><div id="guide" hidden><div id="guideCard"><div id="guideTitle"></div><div id="guideText"></div><div id="guideDots"></div><div id="guideBtns"><button id="guideSkip" type="button">跳过</button><button id="guideNext" type="button">下一步</button></div></div></div></body></html>

@@ -1601,7 +1601,7 @@ vec3 _jadeSample(vec3 p, float depth){
       }
       Ga = 0, tt();
     }
-    ne.addEventListener("pointerdown", Yd), ne.addEventListener("pointermove", Zd), ne.addEventListener("pointerup", Ll), ne.addEventListener("pointercancel", Ll), ne.addEventListener("contextmenu", function(t) {
+    ne.addEventListener("touchstart", function(t) { t.preventDefault(); }, { passive: false }), ne.addEventListener("pointerdown", Yd), ne.addEventListener("pointermove", Zd), ne.addEventListener("pointerup", Ll), ne.addEventListener("pointercancel", Ll), ne.addEventListener("contextmenu", function(t) {
       t.preventDefault();
     }), ne.addEventListener("wheel", function(t) {
       if (t.preventDefault(), !!mr(t.clientX, t.clientY, Vl)) {

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2fa8dd"><title>照顾月亮 · Take Care of the Moon</title><style>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2fa8dd"><title>照顾月亮 · Take Care of the Moon</title><meta name="description" content="照顾月亮：一个可以按压、揉搓、旋转的小月亮。把它沉进水里、转一转、点一点水面，听按压声、摩擦声和水滴声。还有文玩玉石主题。A tiny Moon you can press, rub and spin — sink it in water, spin it, tap the ripples and hear it."><meta name="keywords" content="照顾月亮,月亮,玉球,文玩,解压玩具,Take Care of the Moon,Sunplace"><meta property="og:type" content="website"><meta property="og:title" content="照顾月亮 · Take Care of the Moon"><meta property="og:description" content="照顾月亮：一个可以按压、揉搓、旋转的小月亮。把它沉进水里、转一转、点一点水面，听按压声、摩擦声和水滴声。还有文玩玉石主题。A tiny Moon you can press, rub and spin — sink it in water, spin it, tap the ripples and hear it."><meta property="og:url" content="https://kkii.site/moon.html"><meta property="og:image" content="https://kkii.site/images/moon-surface.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="照顾月亮 · Take Care of the Moon"><meta name="twitter:description" content="照顾月亮：一个可以按压、揉搓、旋转的小月亮。把它沉进水里、转一转、点一点水面，听按压声、摩擦声和水滴声。还有文玩玉石主题。A tiny Moon you can press, rub and spin — sink it in water, spin it, tap the ripples and hear it."><meta name="twitter:image" content="https://kkii.site/images/moon-surface.jpg"><link rel="canonical" href="https://kkii.site/moon.html"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"照顾月亮 · Take Care of the Moon","url":"https://kkii.site/moon.html","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","description":"照顾月亮：一个可以按压、揉搓、旋转的小月亮。把它沉进水里、转一转、点一点水面，听按压声、摩擦声和水滴声。还有文玩玉石主题。A tiny Moon you can press, rub and spin — sink it in water, spin it, tap the ripples and hear it.","author":{"@type":"Person","name":"Sunplace"}}</script><style>
 * {
   margin: 0;
   padding: 0;
@@ -2279,6 +2279,7 @@ vec3 _jadeSample(vec3 p, float depth){
       rubMoved = 0, rubLast = null, dragStart = null, dragMoved = 0, downOnBall = false,
       downPos = null, twistPts = new Map(), twistLast = null, twistMoved = 0,
       orbitStart = null, orbitMoved = 0;
+  var guideLang = "zh", langResolved = false;
 
   function isMoon() { return document.body.classList.contains("moon-theme"); }
   function isFront() { return document.body.classList.contains("cam-front"); }
@@ -2293,6 +2294,25 @@ vec3 _jadeSample(vec3 p, float depth){
     if (musicBtn) return musicBtn.classList.contains("muted");
     try { return localStorage.getItem("moon:soundOn") !== "1"; } catch (e) { return true; }
   }
+  function isIOSorMac() { var ua = navigator.userAgent || ""; if (/iPhone|iPad|iPod/.test(ua)) return true; if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true; if (/Mac/.test(navigator.platform || "")) return true; return false; }
+  function muteNote() {
+    if (!isIOSorMac()) return "";
+    return guideLang === "en"
+      ? " If you're on iOS or macOS, turn off Silent Mode first, or you won't hear anything."
+      : "如果你是 iOS 或 macOS，要先把系统静音关掉，才能听到声音。";
+  }
+  function detectLang() {
+    return fetch("/cdn-cgi/trace", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /loc=([A-Z]{2})/.exec(t || "");
+      if (m) guideLang = ["CN","HK","MO","TW","SG","MY"].indexOf(m[1]) >= 0 ? "zh" : "en";
+    }).catch(function () {});
+  }
+  function applyLang() {
+    var h = guideLang === "en" ? "How to play" : "玩法引导";
+    help.setAttribute("aria-label", h);
+    help.setAttribute("title", h);
+    if (!box.hidden) render();
+  }
   function geom(e) {
     var c = stage.getBoundingClientRect();
     return { w: c.width, d: Math.hypot(e.clientX - (c.left + c.width / 2), e.clientY - (c.top + c.height / 2)) };
@@ -2305,18 +2325,38 @@ vec3 _jadeSample(vec3 p, float depth){
   var steps = [
     { trigger: "sound",
       copy: function () {
+        if (guideLang === "en") {
+          return isMuted()
+            ? { t: "Turn the sound on", x: "Tap the music button at the top right to turn the sound on, so you can hear the pressing, rubbing and water-drop sounds later." + muteNote() }
+            : { t: "Sound is already on", x: "Sound is already on." + muteNote() };
+        }
         return isMuted()
-          ? { t: "先把声音打开", x: "点右上角的音乐按钮，先把声音打开，这样后面的按压声、摩擦声、水滴声才听得到。如果你是 iOS 或 macOS，要先把系统静音关掉，才能听到声音。" }
-          : { t: "声音已经打开了", x: "声音已经打开了。如果你是 iOS 或 macOS，要先把系统静音关掉，才能听到声音。" };
+          ? { t: "先把声音打开", x: "点右上角的音乐按钮，先把声音打开，这样后面的按压声、摩擦声、水滴声才听得到。" + muteNote() }
+          : { t: "声音已经打开了", x: "声音已经打开了。" + muteNote() };
       } },
     { trigger: "press",
       copy: function () {
+        if (guideLang === "en") {
+          return isMoon()
+            ? { t: "Press and hold the Moon", x: "Press and hold the Moon in the middle; it sinks into the water. Let go and it bounces back, with a pressing sound." }
+            : { t: "Press and hold the jade ball", x: "Press and hold the jade ball in the middle; it sinks down. Let go and it bounces back, with a pressing sound." };
+        }
         return isMoon()
           ? { t: "按住月亮", x: "按住中间的月亮，它会沉进水里；松手弹回来，还会听到按压的声音。" }
           : { t: "按住玉球", x: "按住中间的玉球，它会沉下去；松手弹回来，还会听到按压的声音。" };
       } },
     { trigger: "ring",
       copy: function () {
+        if (guideLang === "en") {
+          if (isMoon()) {
+            return isFront()
+              ? { t: "Go back to top view first", x: "Long-press the swim ring to go back to top view first, then rub it to hear a rubbing sound." }
+              : { t: "Rub the swim ring", x: "Rub the swim ring around the Moon to hear a rubbing sound." };
+          }
+          return isFront()
+            ? { t: "Long-press the gold ring to go back to top view", x: "Press and hold the gold ring around the jade ball and wait half a second to go back to top view." }
+            : { t: "Long-press the gold ring for 3D", x: "Press and hold the gold ring around the jade ball and wait half a second to switch to the 3D front view." };
+        }
         if (isMoon()) {
           return isFront()
             ? { t: "先回到俯视", x: "先长按游泳圈回到俯视，再搓一搓它，会听到摩擦的声音。" }
@@ -2328,30 +2368,60 @@ vec3 _jadeSample(vec3 p, float depth){
       } },
     { trigger: "spin",
       copy: function () {
+        if (guideLang === "en") {
+          return isMoon()
+            ? { t: "Spin the Moon", x: "Drag the Moon to spin it, and you'll hear a rolling sound." }
+            : { t: "Spin the jade ball", x: "Drag the jade ball to spin it, and you'll hear a rolling sound." };
+        }
         return isMoon()
           ? { t: "转一转月亮", x: "拖动月亮转着它，还会听到滚动的声音。" }
           : { t: "转一转玉球", x: "拖动玉球转着它，还会听到滚动的声音。" };
       } },
     { trigger: "twist", show: isTouch,
       copy: function () {
+        if (guideLang === "en") {
+          return isMoon()
+            ? { t: "Twist the Moon with two fingers", x: "Put two fingers on the Moon and twist; the Moon rotates horizontally." }
+            : { t: "Twist the jade ball with two fingers", x: "Put two fingers on the jade ball and twist; the ball rotates horizontally." };
+        }
         return isMoon()
           ? { t: "双指转一转月亮", x: "双指按住月亮，转一转，月亮就会跟着水平旋转。" }
           : { t: "双指转一转玉球", x: "双指按住玉球，转一转，玉球就会跟着水平旋转。" };
       } },
     { trigger: "wheel", show: function () { return !isTouch(); },
       copy: function () {
+        if (guideLang === "en") {
+          return isMoon()
+            ? { t: "Scroll your mouse wheel", x: "Move your mouse over the Moon and scroll the wheel back and forth; the Moon rolls with it." }
+            : { t: "Scroll your mouse wheel", x: "Move your mouse over the jade ball and scroll the wheel back and forth; the ball rolls with it." };
+        }
         return isMoon()
           ? { t: "滚一滚鼠标滚轮", x: "把鼠标移到月亮上，前后滚动滚轮，月亮就会跟着前后滚动。" }
           : { t: "滚一滚鼠标滚轮", x: "把鼠标移到玉球上，前后滚动滚轮，玉球就会跟着前后滚动。" };
       } },
     { trigger: "water", show: isMoon,
       copy: function () {
+        if (guideLang === "en") {
+          return isFront()
+            ? { t: "Tap the water", x: "Tap the water surface; ripples spread and you'll hear a water-drop sound." }
+            : { t: "Tap the water", x: "Tap the water beside the Moon; ripples spread and you'll hear a water-drop sound." };
+        }
         return isFront()
           ? { t: "点一点水面", x: "点一下水面，会泛起涟漪，还会听到水滴的声音。" }
           : { t: "点一点水面", x: "点一下月亮旁边的水面，会泛起涟漪，还会听到水滴的声音。" };
       } },
     { trigger: "view",
       copy: function () {
+        if (guideLang === "en") {
+          if (isMoon()) {
+            return isFront()
+              ? { t: "Long-press the swim ring to go back to top view", x: "Press and hold the swim ring around the Moon and wait half a second to go back to top view." }
+              : { t: "Long-press the swim ring for 3D", x: "Press and hold the swim ring around the Moon and wait half a second to switch to the 3D front view." };
+          }
+          return isFront()
+            ? { t: "Long-press the gold ring to go back to top view", x: "Press and hold the gold ring around the jade ball and wait half a second to go back to top view." }
+            : { t: "Long-press the gold ring for 3D", x: "Press and hold the gold ring around the jade ball and wait half a second to switch to the 3D front view." };
+        }
         if (isMoon()) {
           return isFront()
             ? { t: "长按游泳圈回到俯视", x: "按住月亮周围的游泳圈别动，等半秒回到俯视。" }
@@ -2363,6 +2433,12 @@ vec3 _jadeSample(vec3 p, float depth){
       } },
     { trigger: "orbit",
       copy: function () {
+        if (guideLang === "en") {
+          var target = isMoon() ? "the Moon and the tank" : "the jade ball and the jadeite";
+          return isFront()
+            ? { t: "Drag to rotate the 3D view", x: "In the 3D view, drag the empty space around to orbit the camera and see " + target + " from every angle." }
+            : { t: "The 3D view can rotate", x: "After switching to the 3D view, drag the empty space around to orbit the camera and see " + target + " from every angle." };
+        }
         var target = isMoon() ? "月亮和水缸" : "玉球和翡翠";
         return isFront()
           ? { t: "拖动旋转 3D 视角", x: "在 3D 视图里，按住周围的空白处拖动，就能环绕旋转镜头，从各个角度看" + target + "。" }
@@ -2370,12 +2446,20 @@ vec3 _jadeSample(vec3 p, float depth){
       } },
     { trigger: "theme",
       copy: function () {
+        if (guideLang === "en") {
+          return isMoon()
+            ? { t: "Switch theme", x: "Tap \"Switch\" at the top right to try the jade theme." }
+            : { t: "Switch theme", x: "Tap \"Switch\" at the top right to switch back to the Moon theme." };
+        }
         return isMoon()
           ? { t: "换个主题", x: "点右上角的「切换」，换成玉石主题试试。" }
           : { t: "换个主题", x: "点右上角的「切换」，换回月亮主题试试。" };
       } },
     { trigger: "none",
       copy: function () {
+        if (guideLang === "en") {
+          return { t: "All set, go play!", x: "That's all the moves. The rest is yours to explore." };
+        }
         return { t: "好了，去玩吧！", x: "这些就是全部玩法了，剩下的慢慢玩吧。" };
       } }
   ];
@@ -2393,7 +2477,8 @@ vec3 _jadeSample(vec3 p, float depth){
     title.textContent = c.t;
     text.textContent = c.x;
     dots.innerHTML = v.map(function (_, k) { return '<i class="' + (k === pos ? "on" : "") + '"></i>'; }).join("");
-    next.textContent = isLast() ? "开始玩" : "下一步";
+    skip.textContent = guideLang === "en" ? "Skip" : "跳过";
+    next.textContent = guideLang === "en" ? (isLast() ? "Let's play" : "Next") : (isLast() ? "开始玩" : "下一步");
   }
   function twistAngle() {
     var p = Array.from(twistPts.values());
@@ -2485,6 +2570,20 @@ vec3 _jadeSample(vec3 p, float depth){
   next.addEventListener("click", function () { isLast() ? hide(true) : show(nextIdx(i)); });
   skip.addEventListener("click", function () { hide(true); });
   help.addEventListener("click", function () { box.hidden ? show(0) : hide(false); });
-  try { if (localStorage.getItem("moon:guide") !== "done") show(0); } catch (e) { show(0); }
+  function openFirst() {
+    if (!box.hidden) return;
+    try { if (localStorage.getItem("moon:guide") !== "done") show(0); } catch (e) { show(0); }
+  }
+  var langTimer = setTimeout(function () { if (!langResolved) { langResolved = true; openFirst(); } }, 1500);
+  detectLang().then(function () {
+    if (!langResolved) {
+      langResolved = true;
+      clearTimeout(langTimer);
+      applyLang();
+      if (box.hidden) openFirst();
+    } else {
+      applyLang();
+    }
+  });
 })();
 </script></body></html>

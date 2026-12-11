@@ -2311,6 +2311,7 @@ vec3 _jadeSample(vec3 p, float depth){
     var h = guideLang === "en" ? "How to play" : "玩法引导";
     help.setAttribute("aria-label", h);
     help.setAttribute("title", h);
+    document.title = guideLang === "en" ? "Take Care of the Moon" : "照顾月亮 · Take Care of the Moon";
     if (!box.hidden) render();
   }
   function geom(e) {

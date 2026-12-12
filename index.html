@@ -1137,7 +1137,7 @@ varying float vWaveH;
     _o(0, 58, 4.5, 0.75), _o(Math.PI, 58, 4.5, 0.75), _o(Math.PI / 2, 50, 4, 0.6), _o(-Math.PI / 2, 50, 4, 0.6), _o(Math.PI / 4, 34, 2.5, 0.25), _o(-Math.PI / 4, 34, 2.5, 0.25), _o(3 * Math.PI / 4, 34, 2.5, 0.25), _o(-3 * Math.PI / 4, 34, 2.5, 0.25);
     for (var pd = new e.CanvasTexture(Hn), il = [], ll = 0; ll < 18; ll++) {
       var sl = Math.random() * Math.PI * 2, dl = 1.24 + Math.random() * 0.56, cl = new e.SpriteMaterial({ map: pd, transparent: true, opacity: 0, depthWrite: false, blending: e.AdditiveBlending, color: 16770722 }), Yt = new e.Sprite(cl);
-      Yt.position.set(Math.cos(sl) * dl, 0.81, Math.sin(sl) * dl), Yt.scale.set(0.14, 0.14, 1), Yt.renderOrder = 4, oe.add(Yt), il.push({ mesh: Yt, mat: cl, ang: Math.random() * Math.PI * 2, phase: Math.random() * Math.PI * 2, t: 0 });
+      Yt.position.set(Math.cos(sl) * dl, 0.81, Math.sin(sl) * dl), Yt.scale.set(0.14, 0.14, 1), Yt.renderOrder = 5, oe.add(Yt), il.push({ mesh: Yt, mat: cl, ang: Math.random() * Math.PI * 2, phase: Math.random() * Math.PI * 2, t: 0 });
     }
     window.__moonGlints = il;
     var hl = [];
@@ -1242,19 +1242,140 @@ varying float vWaveH;
     var _l = new e.PlaneGeometry(0.32, 0.36);
     _l.rotateX(-Math.PI / 2);
     var nr = new e.Mesh(_l, Oi);
-    nr.position.set(0, 4e-3, -0.22), nr.renderOrder = 4, aa.add(nr);
+    nr.position.set(0, 4e-3, -0.22), nr.renderOrder = 5, aa.add(nr);
     var en = Math.random() * Math.PI * 2;
     aa.traverse(function(t) {
-      t.isMesh && t !== nr && (t.renderOrder = 4);
+      t.isMesh && t !== nr && (t.renderOrder = 5);
     }), aa.position.set(Math.cos(en) * 1.5, 0.8, Math.sin(en) * 1.5), aa.scale.setScalar(0.88), oe.add(aa), window.__moonDuck = aa, window.__moonDuckWake = Oi, window.__moonDuckMats = Xn, window.__moonDuckState = { ang: en, dir: Math.random() < 0.5 ? 1 : -1, t: 0, lastRippleT: 0 };
-    var bl = [];
-    function Sl(t) {
-      var r = new e.ShaderMaterial({ uniforms: { uTime: xo.uniforms.uTime, uWaterY: { value: 0.8 }, uOpacity: { value: 0 }, uBaseCol: { value: new e.Color(t) } }, vertexShader: ["varying vec3 vWPos;", "varying vec3 vWNorm;", "void main(){", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  vWNorm = normalize(mat3(modelMatrix) * normal);", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
-`), fragmentShader: ["uniform float uTime;", "uniform float uWaterY;", "uniform float uOpacity;", "uniform vec3 uBaseCol;", "varying vec3 vWPos;", "varying vec3 vWNorm;", "void main(){", "  if (vWPos.y > uWaterY + 0.002) discard;", "  float depth = clamp(uWaterY - vWPos.y, 0.0, 0.35);", "  vec3 n = normalize(vWNorm);", "  vec3 keyDir = normalize(vec3(-2.5, -5.0, -2.5));", "  float diff = 0.52 + 0.48 * max(0.0, dot(n, keyDir));", "  vec3 litCol = uBaseCol * diff * vec3(1.0, 0.94, 0.78);", "  float rip1 = sin(vWPos.x * 28.0 + vWPos.z * 18.0 + uTime * 3.6);", "  float rip2 = cos(vWPos.z * 34.0 - vWPos.x * 16.0 - uTime * 2.9);", "  float ripB = sin(depth * 76.0 - uTime * 4.4);", "  float ripMask = smoothstep(-0.35, 0.55, rip1 * 0.42 + rip2 * 0.35 + ripB * 0.45);", "  float nearSurface = 1.0 - smoothstep(0.0, 0.032, depth);", "  float waveVis = mix(ripMask, 1.0, nearSurface * 0.78);", "  vec3 waterTint = vec3(0.07, 0.48, 0.78);", "  vec3 col = mix(litCol, waterTint, smoothstep(0.0, 0.25, depth) * 0.72);", "  float depthFade = exp(-depth * 7.8);", "  float alpha = uOpacity * depthFade * (0.28 + 0.72 * waveVis);", "  gl_FragColor = vec4(col, alpha);", "}"].join(`
-`), transparent: true, depthWrite: false, side: e.BackSide });
-      return bl.push(r), r;
+    var bl = [], _reflSunDir = new e.Vector3(-4.8, 5.4, -6.4).normalize();
+    function Sl(t, opts, targetArr) {
+      var o = opts || {};
+      var r = new e.ShaderMaterial({
+        uniforms: {
+          uTime: xo.uniforms.uTime,
+          uWaterY: { value: 0.8 },
+          uOpacity: { value: 0 },
+          uBaseCol: { value: new e.Color(t) },
+          uSpecPow: { value: o.specPow || 64.0 },
+          uSpecStr: { value: o.specStr || 0.48 },
+          uDistort: { value: o.distort || 1.0 },
+          uRippleOrigin: { value: new e.Vector2(99.0, 99.0) },
+          uRippleStrength: { value: 0.0 },
+          uSunDir: { value: _reflSunDir }
+        },
+        vertexShader: [
+          "uniform float uTime;",
+          "uniform float uWaterY;",
+          "uniform float uDistort;",
+          "uniform vec2 uRippleOrigin;",
+          "uniform float uRippleStrength;",
+          "varying vec3 vWPos;",
+          "varying vec3 vWNorm;",
+          "varying float vOrigY;",
+          "void main(){",
+          "  vec4 wp = modelMatrix * vec4(position, 1.0);",
+          "  vOrigY = 2.0 * uWaterY - wp.y;",
+          "  vWNorm = normalize(mat3(modelMatrix) * normal);",
+          "  float hAbove = max(0.0, uWaterY - wp.y);",
+          "  float denom = max(0.02, cameraPosition.y - wp.y);",
+          "  float tHit = clamp((cameraPosition.y - uWaterY) / denom, 0.0, 1.0);",
+          "  vec3 surfP = mix(cameraPosition, wp.xyz, tHit);",
+          "  float p1 = surfP.x * 10.2 + surfP.z * 5.8 + uTime * 2.25;",
+          "  float p2 = surfP.x * 7.4 - surfP.z * 11.6 - uTime * 1.85;",
+          "  float p3 = surfP.x * 16.5 - surfP.z * 13.0 + uTime * 2.95;",
+          "  float dHx = 0.022 * cos(p1) - 0.017 * sin(p2) + 0.013 * cos(p3);",
+          "  float dHz = 0.012 * cos(p1) + 0.024 * sin(p2) - 0.010 * cos(p3);",
+          "  vec2 rVec = surfP.xz - uRippleOrigin;",
+          "  float rLen = length(rVec);",
+          "  float rWave = cos(rLen * 28.0 - uTime * 6.8) * exp(-rLen * 3.4) * uRippleStrength;",
+          "  vec2 rDir = rVec / max(0.02, rLen);",
+          "  vec2 totalSlope = vec2(dHx, dHz) + rDir * rWave * 0.035;",
+          "  float amp = min(hAbove, 1.15) * (1.25 + 0.55 * uDistort);",
+          "  wp.xz += totalSlope * amp * 1.45;",
+          "  if (wp.y <= uWaterY) {",
+          "    float wStretch = (sin(p1) * 0.014 + cos(p2) * 0.011 + rWave * 0.018) * min(hAbove, 0.9);",
+          "    wp.y = min(uWaterY - 0.0008, wp.y - abs(wStretch) * 0.45 + totalSlope.y * min(hAbove, 0.7) * 0.35);",
+          "  }",
+          "  vWPos = wp.xyz;",
+          "  gl_Position = projectionMatrix * viewMatrix * wp;",
+          "}"
+        ].join("\n"),
+        fragmentShader: [
+          "uniform float uTime;",
+          "uniform float uWaterY;",
+          "uniform float uOpacity;",
+          "uniform vec3 uBaseCol;",
+          "uniform float uSpecPow;",
+          "uniform float uSpecStr;",
+          "uniform vec2 uRippleOrigin;",
+          "uniform float uRippleStrength;",
+          "uniform vec3 uSunDir;",
+          "varying vec3 vWPos;",
+          "varying vec3 vWNorm;",
+          "varying float vOrigY;",
+          "void main(){",
+          "  if (vOrigY < uWaterY - 0.002) discard;",
+          "  float denom = max(0.02, cameraPosition.y - vWPos.y);",
+          "  float tHit = clamp((cameraPosition.y - uWaterY) / denom, 0.0, 1.0);",
+          "  vec3 surfPos = mix(cameraPosition, vWPos, tHit);",
+          "  if (abs(surfPos.x) > 1.965 || abs(surfPos.z) > 1.965) discard;",
+          "  if (length(surfPos.xz) < 1.045) discard;",
+          "  vec2 wp = surfPos.xz;",
+          "  float p1 = wp.x * 10.2 + wp.y * 5.8 + uTime * 2.25;",
+          "  float p2 = wp.x * 7.4 - wp.y * 11.6 - uTime * 1.85;",
+          "  float p3 = wp.x * 16.5 - wp.y * 13.0 + uTime * 2.95;",
+          "  float p4 = wp.x * 23.0 + wp.y * 19.5 - uTime * 3.60;",
+          "  float p5 = wp.x * 34.0 - wp.y * 27.0 + uTime * 4.40;",
+          "  float dHx = 0.022 * cos(p1) - 0.017 * sin(p2) + 0.013 * cos(p3) - 0.009 * sin(p4) + 0.006 * cos(p5);",
+          "  float dHz = 0.012 * cos(p1) + 0.024 * sin(p2) - 0.010 * cos(p3) - 0.008 * sin(p4) - 0.005 * cos(p5);",
+          "  vec2 rVec = wp - uRippleOrigin;",
+          "  float rLen = length(rVec);",
+          "  float rSlope = cos(rLen * 28.0 - uTime * 6.8) * exp(-rLen * 3.4) * uRippleStrength;",
+          "  vec2 rDir = rVec / max(0.02, rLen);",
+          "  dHx += rDir.x * rSlope * 0.032;",
+          "  dHz += rDir.y * rSlope * 0.032;",
+          "  vec3 waterN = normalize(vec3(-dHx * 2.6, 1.0, -dHz * 2.6));",
+          "  vec3 viewSurf = normalize(cameraPosition - surfPos);",
+          "  float ndv = clamp(dot(waterN, viewSurf), 0.0, 1.0);",
+          "  float fresnel = mix(0.28, 0.88, clamp(pow(1.0 - ndv, 2.3) * 1.4, 0.0, 1.0));",
+          "  vec2 camDirXZ = normalize(cameraPosition.xz - surfPos.xz + vec2(1e-4));",
+          "  float slopeToward = dot(vec2(dHx, dHz), camDirXZ);",
+          "  float heightAbove = max(0.0, vOrigY - uWaterY);",
+          "  float nearContact = 1.0 - smoothstep(0.0, 0.045, heightAbove);",
+          "  float waveFacet = smoothstep(-0.044, 0.028, -slopeToward);",
+          "  float rippleBreak = mix(0.24 + 0.76 * waveFacet, 1.0, nearContact * 0.84);",
+          "  vec3 nOrig = normalize(vec3(vWNorm.x, -vWNorm.y, vWNorm.z));",
+          "  vec3 origPos = vec3(vWPos.x, 2.0 * uWaterY - vWPos.y, vWPos.z);",
+          "  vec3 origCam = vec3(cameraPosition.x, 2.0 * uWaterY - cameraPosition.y, cameraPosition.z);",
+          "  vec3 origV = normalize(origCam - origPos);",
+          "  float ndl = max(0.0, dot(nOrig, uSunDir));",
+          "  float wrapDiff = clamp((dot(nOrig, uSunDir) + 0.38) / 1.38, 0.0, 1.0);",
+          "  float hemi = nOrig.y * 0.5 + 0.5;",
+          "  vec3 ambientCol = mix(vec3(0.24, 0.58, 0.78), vec3(0.98, 0.96, 0.90), hemi);",
+          "  vec3 litCol = uBaseCol * (ambientCol * 0.54 + vec3(1.0, 0.95, 0.84) * (0.56 * ndl + 0.24 * wrapDiff));",
+          "  vec3 halfV = normalize(uSunDir + origV);",
+          "  float spec = pow(max(0.0, dot(nOrig, halfV)), uSpecPow) * uSpecStr;",
+          "  float objFr = pow(1.0 - clamp(abs(dot(nOrig, origV)), 0.0, 1.0), 3.0);",
+          "  litCol += vec3(1.0, 0.97, 0.88) * spec + vec3(0.88, 0.96, 1.0) * objFr * 0.14;",
+          "  float contactAO = mix(0.78, 1.0, smoothstep(0.0, 0.032, heightAbove));",
+          "  litCol *= contactAO;",
+          "  vec3 waterSkyTint = vec3(0.22, 0.66, 0.86);",
+          "  float heightSoft = smoothstep(0.0, 1.35, heightAbove);",
+          "  litCol = mix(litCol, waterSkyTint, 0.13 + 0.24 * heightSoft);",
+          "  vec3 halfWater = normalize(uSunDir + viewSurf);",
+          "  float waveGlint = pow(max(0.0, dot(waterN, halfWater)), 96.0) * 0.38;",
+          "  litCol += vec3(1.0, 0.95, 0.80) * waveGlint;",
+          "  float alpha = clamp(uOpacity * fresnel * rippleBreak, 0.0, 0.92);",
+          "  gl_FragColor = vec4(litCol, alpha);",
+          "}"
+        ].join("\n"),
+        transparent: true,
+        depthWrite: true,
+        side: e.BackSide
+      });
+      return (targetArr || bl).push(r), r;
     }
-    var rr = Sl(16766474), Pl = Sl(16739080), wa = new e.Group(), Tl = new e.Mesh(Yn, rr);
+    var rr = Sl(16766474, { specPow: 68, specStr: 0.52, distort: 1.0 }), Pl = Sl(16739080, { specPow: 76, specStr: 0.56, distort: 1.0 }), dScl = Sl(16777215, { specPow: 90, specStr: 0.6, distort: 1.0 }), dIrs = Sl(1119002, { specPow: 120, specStr: 0.85, distort: 1.0 }), wa = new e.Group(), Tl = new e.Mesh(Yn, rr);
     Tl.position.y = 0.035, wa.add(Tl), [-1, 1].forEach(function(t) {
       var r = new e.Mesh(Qn, rr);
       r.position.set(t * 0.084, 0.048, -0.012), r.rotation.set(0.14, -t * 0.18, t * 0.22), wa.add(r);
@@ -1266,20 +1387,30 @@ varying float vWaveH;
     var Ei = new e.Mesh(ar, Pl);
     Ei.position.set(0, 0.156, 0.14), Ei.rotation.x = -0.05, wa.add(Ei);
     var ji = new e.Mesh(or, Pl);
-    ji.position.set(0, 0.144, 0.135), ji.rotation.x = 0.08, wa.add(ji), wa.traverse(function(t) {
-      t.isMesh && (t.renderOrder = 1);
-    }), wa.scale.set(0.88, -0.88, 0.88), wa.position.set(Math.cos(en) * 1.5, 0.785, Math.sin(en) * 1.5), oe.add(wa), window.__moonDuckRefl = wa, window.__moonDuckReflMats = bl;
+    ji.position.set(0, 0.144, 0.135), ji.rotation.x = 0.08, wa.add(ji), [-1, 1].forEach(function(t) {
+      var eg = new e.Group();
+      eg.position.set(t * 0.041, 0.184, 0.123), eg.rotation.y = t * 0.54, eg.rotation.x = -0.18;
+      var scM = new e.Mesh(new e.SphereGeometry(0.014, 20, 14), dScl);
+      scM.scale.set(0.92, 1.12, 0.42), eg.add(scM);
+      var irM = new e.Mesh(new e.SphereGeometry(95e-4, 18, 12), dIrs);
+      irM.scale.set(0.92, 1.08, 0.48), irM.position.set(0, -1e-3, 32e-4), eg.add(irM);
+      var glM = new e.Mesh(new e.SphereGeometry(3e-3, 10, 8), dScl);
+      glM.position.set(-3e-3, 42e-4, 72e-4), eg.add(glM), wa.add(eg);
+    }), wa.traverse(function(t) {
+      t.isMesh && (t.renderOrder = 4);
+    }), wa.scale.set(0.88, -0.88, 0.88), wa.position.set(Math.cos(en) * 1.5, 0.814, Math.sin(en) * 1.5), oe.add(wa), window.__moonDuckRefl = wa, window.__moonDuckReflMats = bl;
     var Ai = [], Cd = [{ speed: 0.78, phase: 0, turn: 1.45, scale: 1 }, { speed: 0.64, phase: 2.1, turn: 1.15, scale: 0.93 }, { speed: 0.88, phase: 4.2, turn: 1.65, scale: 1.06 }], Cl = [];
     window.__moonGulls = Cl, window.__moonGullMats = Ai;
-    function So(t, r, c) {
-      var p = new e.MeshPhysicalMaterial({ color: t, roughness: r, metalness: 0, clearcoat: c || 0, clearcoatRoughness: 0.12, envMap: Zt, envMapIntensity: 0.55, transparent: true, opacity: y, depthWrite: true });
-      return p.userData.baseColor = new e.Color(t), Ai.push(p), p;
-    }
-    function kd(t) {
+    function kd(t, reflMats) {
+      function So(col, r, c) {
+        if (reflMats) return Sl(col, { specPow: c > 0.5 ? 72 : 34, specStr: c > 0.5 ? 0.44 : 0.18, distort: 1.35 }, reflMats);
+        var p = new e.MeshPhysicalMaterial({ color: col, roughness: r, metalness: 0, clearcoat: c || 0, clearcoatRoughness: 0.12, envMap: Zt, envMapIntensity: 0.55, transparent: true, opacity: y, depthWrite: true });
+        return p.userData.baseColor = new e.Color(col), Ai.push(p), p;
+      }
       var r = new e.Group();
       r.rotation.order = "YXZ", r.scale.setScalar(t || 1);
-      var c = So(16514559, 0.56, 0.06), p = So(10466506, 0.58, 0.05), T = So(2238771, 0.52, 0.08), b = So(16763162, 0.16, 0.85), j = So(15217444, 0.18, 0.75), te = So(16745547, 0.3, 0.4), U = So(16777215, 0.08, 0.95), Y = So(1119520, 0.04, 1), K = new e.MeshBasicMaterial({ color: 16777215, transparent: true, opacity: y, depthWrite: false });
-      K.userData.baseColor = new e.Color(16777215), Ai.push(K);
+      var c = So(16514559, 0.56, 0.06), p = So(10466506, 0.58, 0.05), T = So(2238771, 0.52, 0.08), b = So(16763162, 0.16, 0.85), j = So(15217444, 0.18, 0.75), te = So(16745547, 0.3, 0.4), U = So(16777215, 0.08, 0.95), Y = So(1119520, 0.04, 1), K = reflMats ? Sl(16777215, { specPow: 96, specStr: 0.65, distort: 1.35 }, reflMats) : new e.MeshBasicMaterial({ color: 16777215, transparent: true, opacity: y, depthWrite: false });
+      reflMats || (K.userData.baseColor = new e.Color(16777215), Ai.push(K));
       var qe = [c, p, T, b, j, te, U, Y, K], ze = new e.Group();
       r.add(ze);
       for (var ma = new e.SphereGeometry(1, 32, 24), Je = ma.attributes.position, Be = 0; Be < Je.count; Be++) {
@@ -1373,7 +1504,12 @@ varying float vWaveH;
     }
     Cd.forEach(function(t) {
       var r = kd(t.scale), c = Math.random() * Math.PI * 2, p = 0.35 + Math.random() * 0.85;
-      r.group.position.set(Math.cos(c) * p, 2.35 + Math.random() * 1, Math.sin(c) * p), oe.add(r.group), Cl.push({ group: r.group, body: r.body, head: r.head, tail: r.tail, wingL: r.wingL, elbowL: r.elbow, wingR: r.wingR, elbowR: r.elbow, mats: r.mats, speed: t.speed, phase: t.phase, turn: t.turn, heading: Math.random() * Math.PI * 2, target: null, timer: 0, t: 0, flapPhase: t.phase, glideMix: 0, bank: 0, pitch: 0, high: Math.random() < 0.5, stunt: null, stuntT: 0, water: false, prevY: 3, splashedIn: false, fold: 0, divePlan: null, bezier: null, shedTimer: 0, bubbleTimer: 0 });
+      r.group.position.set(Math.cos(c) * p, 2.35 + Math.random() * 1, Math.sin(c) * p), oe.add(r.group);
+      var rfMats = [], rf = kd(t.scale, rfMats);
+      rf.group.scale.set(t.scale, -t.scale, t.scale), rf.group.traverse(function(m) {
+        m.isMesh && (m.renderOrder = 4);
+      }), rf.group.visible = false, oe.add(rf.group);
+      Cl.push({ group: r.group, body: r.body, head: r.head, tail: r.tail, wingL: r.wingL, elbowL: r.elbow, wingR: r.wingR, elbowR: r.elbow, mats: r.mats, refl: rf, reflMats: rfMats, scale: t.scale, speed: t.speed, phase: t.phase, turn: t.turn, heading: Math.random() * Math.PI * 2, target: null, timer: 0, t: 0, flapPhase: t.phase, glideMix: 0, bank: 0, pitch: 0, high: Math.random() < 0.5, stunt: null, stuntT: 0, water: false, prevY: 3, splashedIn: false, fold: 0, divePlan: null, bezier: null, shedTimer: 0, bubbleTimer: 0 });
     });
     var Li = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 0 }, uKeyDir: { value: new e.Vector3(-2.5, 5, -2.5).normalize() } }, vertexShader: ["varying vec3 vWPos;", "varying vec3 vWNorm;", "varying vec3 vObjPos;", "varying vec3 vObjNorm;", "varying vec3 vViewObj;", "void main(){", "  vObjPos = position;", "  vObjNorm = normalize(normal);", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  vWNorm = normalize(mat3(modelMatrix) * normal);", "  vViewObj = (wp.xyz - cameraPosition) * mat3(modelMatrix);", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
 `), fragmentShader: ["uniform float uOpacity;", "uniform vec3 uKeyDir;", "varying vec3 vWPos;", "varying vec3 vWNorm;", "varying vec3 vObjPos;", "varying vec3 vObjNorm;", "varying vec3 vViewObj;", Ra, "vec3 _emSample(vec3 p, float d){", "  vec3 fn = normalize(vec3(0.62, 0.42, 0.66));", "  float wFault = _n3(p * 1.8 + vec3(1.2, -0.8, 1.5)) * 0.12;", "  float fDist = dot(p, fn) - 0.18 + wFault;", "  float fSide = sign(fDist);", "  vec3 pShift = p + fSide * vec3(0.095, -0.052, 0.082);", "  float w = _fbm3(pShift * 0.72 + vec3(1.1, -0.7, 1.9));", "  float f1 = _fbm3(pShift * 1.05 + vec3(w * 1.45, -w * 1.15, w * 0.85));", "  float root = pow(max(0.0, 1.0 - abs(f1 - 0.50) * 3.6), 2.2);", "  float vein = smoothstep(0.42, 0.76, f1);", "  float cotton = smoothstep(0.66, 0.92, _n3(pShift * 5.8 - vec3(w * 1.5, -w, w * 1.2)));", "  vec3 deepPine = vec3(0.005, 0.075, 0.038);", "  vec3 midEm    = vec3(0.024, 0.245, 0.115);", "  vec3 impEm    = vec3(0.075, 0.465, 0.205);", "  vec3 icyWhite = vec3(0.68, 0.88, 0.78);", "  vec3 amberRust= vec3(0.42, 0.28, 0.08);", "  vec3 col = mix(deepPine, midEm, smoothstep(0.22, 0.74, f1));", "  col = mix(col, impEm, clamp(root * 0.78 + vein * 0.45, 0.0, 1.0));", "  col = mix(col, icyWhite, cotton * (0.28 + 0.18 * d));", "  float crackCore = exp(-fDist * fDist * 650.0);", "  float crackAura = exp(-fDist * fDist * 65.0);", "  col = mix(col, amberRust, crackCore * 0.48);", "  col += icyWhite * crackCore * 0.35;", "  col = mix(col, impEm, crackAura * 0.25);", "  return col;", "}", "void main(){", "  if (vObjPos.y > 1.32 && length(vObjPos.xz) < 0.734) discard;", "  vec3 vRay = normalize(vViewObj);", "  vec3 nRef = faceforward(normalize(vObjNorm), vRay, normalize(vObjNorm));", "  vec3 refr = refract(vRay, nRef, 1.0 / 1.66);", "  vec3 s0 = _emSample(vObjPos + refr * 0.04, 0.0);", "  vec3 s1 = _emSample(vObjPos + refr * 0.22, 1.0);", "  vec3 col = s0 * 0.62 + s1 * 0.38;", "  float crys = _n3(vObjPos * 14.0);", "  col *= 0.92 + 0.16 * crys;", "  vec3 n = normalize(vWNorm);", "  vec3 vDir = normalize(cameraPosition - vWPos);", "  vec3 hVec = normalize(uKeyDir + vDir);", "  float fr = pow(1.0 - clamp(abs(dot(n, vDir)), 0.0, 1.0), 3.0);", "  float ndl = max(0.0, dot(n, uKeyDir));", "  float wrap = clamp((dot(n, uKeyDir) + 0.45) / 1.45, 0.0, 1.0);", "  float diff = 0.36 + 0.56 * (0.55 * ndl + 0.45 * wrap);", "  float spec = pow(max(0.0, dot(n, hVec)), 54.0);", "  float flyWing = pow(max(0.0, dot(normalize(n + vec3(crys - 0.5) * 0.28), hVec)), 36.0) * smoothstep(0.68, 0.92, crys);", "  float ex = smoothstep(1.90, 1.98, abs(vObjPos.x));", "  float ez = smoothstep(1.90, 1.98, abs(vObjPos.z));", "  float ey = smoothstep(1.27, 1.3335, abs(vObjPos.y));", "  float edgeBevel = clamp(ex * ez + ex * ey + ez * ey, 0.0, 1.0);", "  float holeRim = smoothstep(1.28, 1.334, vObjPos.y) * smoothstep(1.25, 0.72, length(vObjPos.xz));", "  vec3 lit = col * diff * (1.0 - 0.28 * holeRim) + vec3(0.09, 0.26, 0.16) * fr * 0.55 + vec3(0.72, 0.92, 0.80) * (spec * 0.26 + flyWing * 0.18 + edgeBevel * 0.07);", "  gl_FragColor = vec4(lit, uOpacity);", "}"].join(`
@@ -1688,9 +1824,10 @@ vec3 _jadeSample(vec3 p, float depth){
         var ma = window.__moonDuckMats;
         if (ma) for (var Je = 0; Je < ma.length; Je++) ma[Je].opacity = y;
         var Be = window.__moonDuckReflMats;
-        if (Be) for (var ga = 0; ga < Be.length; ga++) Be[ga].uniforms.uOpacity.value = 0.56 * y;
+        if (Be) for (var ga = 0; ga < Be.length; ga++) Be[ga].uniforms.uOpacity.value = y;
         var Co = window.__moonGullMats;
         if (Co) for (var ta = 0; ta < Co.length; ta++) Co[ta].opacity = y;
+        if (y <= 0.01 && window.__moonGulls) for (var grh = 0; grh < window.__moonGulls.length; grh++) window.__moonGulls[grh].refl && (window.__moonGulls[grh].refl.group.visible = false);
         b >= 1 && (H = null, y = re, window.__moonViewLift = y, re === 0 && window.__moonCubeGroup && (window.__moonCubeGroup.visible = false)), Ke = true;
       }
       if (E === "front" && !H) {
@@ -1829,10 +1966,11 @@ vec3 _jadeSample(vec3 p, float depth){
             var St = (Ce.dir || 1) > 0 ? -Ce.ang : Math.PI - Ce.ang;
             Eo.rotation.y = St;
             var Mr = Math.sin(St), gr = Math.cos(St), Zl = Math.cos(St), Jl = -Math.sin(St), o0 = pe(ro, io), nc = pe(ro + Mr * 0.14, io + gr * 0.14), rc = pe(ro - Mr * 0.14, io - gr * 0.14), ic = pe(ro + Zl * 0.1, io + Jl * 0.1), lc = pe(ro - Zl * 0.1, io - Jl * 0.1), sc = -Math.atan2(nc - rc, 0.28), dc = Math.atan2(lc - ic, 0.2);
-            if (Eo.position.y = 0.8 + o0 - 0.014 + 4e-3 * Math.sin(Ce.t * 2.4), Eo.rotation.x = sc * 0.78 + 0.028 * Math.sin(Ce.t * 1.5), Eo.rotation.z = dc * 0.78 + 0.032 * Math.sin(Ce.t * 1.15 + 1), window.__moonDuckRefl) {
-              window.__moonDuckRefl.position.set(ro, 0.8 + o0 - 0.015, io), window.__moonDuckRefl.rotation.set(-Eo.rotation.x * 0.72, St, -Eo.rotation.z * 0.72);
+            var yW = 0.8 + o0;
+            if (Eo.position.y = yW - 0.014 + 4e-3 * Math.sin(Ce.t * 2.4), Eo.rotation.x = sc * 0.78 + 0.028 * Math.sin(Ce.t * 1.5), Eo.rotation.z = dc * 0.78 + 0.032 * Math.sin(Ce.t * 1.15 + 1), window.__moonDuckRefl) {
+              window.__moonDuckRefl.position.set(ro, 2 * yW - Eo.position.y, io), window.__moonDuckRefl.rotation.set(-Eo.rotation.x, St, -Eo.rotation.z);
               var yr = window.__moonDuckReflMats;
-              if (yr) for (var xr = 0; xr < yr.length; xr++) yr[xr].uniforms.uWaterY.value = 0.8 + o0, yr[xr].uniforms.uOpacity.value = 0.56 * y;
+              if (yr) for (var xr = 0; xr < yr.length; xr++) yr[xr].uniforms.uWaterY.value = yW, yr[xr].uniforms.uOpacity.value = y, yr[xr].uniforms.uRippleOrigin.value.set(ro, io), yr[xr].uniforms.uRippleStrength.value = 0.72;
             }
             window.__moonDuckWake && (window.__moonDuckWake.opacity = y * (0.42 + 0.1 * Math.sin(Ce.t * 3.4))), Ce.t - (Ce.lastRippleT || 0) > 0.36 && (Ce.lastRippleT = Ce.t, je(ro - Mr * 0.18, io - gr * 0.18, 0.012, 5), je(ro + Mr * 0.1, io + gr * 0.1, 7e-3, 4));
           }
@@ -1840,23 +1978,23 @@ vec3 _jadeSample(vec3 p, float depth){
           var fa = window.__moonSplashAssets, Ul = function(v, L, C, q) {
             if (q) {
               var X = pe(v, L), W = { x: v, z: L, age: 0, dur: C ? 1.85 : 1.35, drops: [], mists: [], rings: [], crown: null, crownMat: null, jet: null, jetMat: null, foam: null, foamMat: null }, F = new e.MeshBasicMaterial({ map: fa.crownTex, color: 16775920, transparent: true, opacity: C ? 0.92 : 0.78, side: e.DoubleSide, depthWrite: false }), ae = new e.Mesh(fa.crownGeo, F);
-              ae.position.set(v, 0.86 + X, L), ae.rotation.y = Math.random() * Math.PI * 2, ae.renderOrder = 4, q.add(ae), W.crown = ae, W.crownMat = F;
+              ae.position.set(v, 0.86 + X, L), ae.rotation.y = Math.random() * Math.PI * 2, ae.renderOrder = 5, q.add(ae), W.crown = ae, W.crownMat = F;
               var de = new e.MeshBasicMaterial({ map: fa.crownTex, color: 15792895, transparent: true, opacity: C ? 0.85 : 0.68, side: e.DoubleSide, depthWrite: false }), Z = new e.Mesh(fa.jetGeo, de);
-              Z.position.set(v, 0.84 + X, L), Z.rotation.y = Math.random() * Math.PI * 2, Z.renderOrder = 4, q.add(Z), W.jet = Z, W.jetMat = de;
+              Z.position.set(v, 0.84 + X, L), Z.rotation.y = Math.random() * Math.PI * 2, Z.renderOrder = 5, q.add(Z), W.jet = Z, W.jetMat = de;
               for (var be = C ? 54 : 30, ge = 0; ge < be; ge++) {
                 var Fe = C ? 9e-3 + Math.random() * 0.017 : 8e-3 + Math.random() * 0.013, We = new e.MeshPhysicalMaterial({ color: Math.random() < 0.6 ? 16777215 : 14874367, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMap: Zt, envMapIntensity: 1.4, transparent: true, opacity: 0.94, depthWrite: false }), Ca = new e.Mesh(fa.dropGeo, We), qa = Math.random() * Math.PI * 2, Wt = C ? 0.32 + Math.random() * 0.92 : 0.22 + Math.random() * 0.56, oi = C ? 1.45 + Math.random() * 1.75 : 0.95 + Math.random() * 1.05;
-                Ca.position.set(v + Math.cos(qa) * 0.04, 0.82 + X, L + Math.sin(qa) * 0.04), Ca.scale.setScalar(Fe), Ca.renderOrder = 4, q.add(Ca), W.drops.push({ mesh: Ca, mat: We, r: Fe, vx: Math.cos(qa) * Wt, vy: oi, vz: Math.sin(qa) * Wt, dead: false });
+                Ca.position.set(v + Math.cos(qa) * 0.04, 0.82 + X, L + Math.sin(qa) * 0.04), Ca.scale.setScalar(Fe), Ca.renderOrder = 5, q.add(Ca), W.drops.push({ mesh: Ca, mat: We, r: Fe, vx: Math.cos(qa) * Wt, vy: oi, vz: Math.sin(qa) * Wt, dead: false });
               }
               for (var ti = C ? 7 : 4, Sn = 0; Sn < ti; Sn++) {
                 var It = new e.SpriteMaterial({ map: fa.mistTex, color: 16317695, transparent: true, opacity: C ? 0.55 : 0.42, depthWrite: false }), Ao = new e.Sprite(It), $o = Math.random() * Math.PI * 2, Pn = C ? 0.24 + Math.random() * 0.18 : 0.16 + Math.random() * 0.12;
-                Ao.position.set(v + Math.cos($o) * 0.06, 0.9 + X + Math.random() * 0.1, L + Math.sin($o) * 0.06), Ao.scale.set(Pn, Pn, 1), Ao.renderOrder = 4, q.add(Ao), W.mists.push({ mesh: Ao, mat: It, vx: Math.cos($o) * (0.25 + Math.random() * 0.45), vy: 0.65 + Math.random() * 0.75, vz: Math.sin($o) * (0.25 + Math.random() * 0.45), baseScale: Pn, maxOp: It.opacity });
+                Ao.position.set(v + Math.cos($o) * 0.06, 0.9 + X + Math.random() * 0.1, L + Math.sin($o) * 0.06), Ao.scale.set(Pn, Pn, 1), Ao.renderOrder = 5, q.add(Ao), W.mists.push({ mesh: Ao, mat: It, vx: Math.cos($o) * (0.25 + Math.random() * 0.45), vy: 0.65 + Math.random() * 0.75, vz: Math.sin($o) * (0.25 + Math.random() * 0.45), baseScale: Pn, maxOp: It.opacity });
               }
               for (var Lo = 0; Lo < 2; Lo++) {
                 var ni = new e.MeshBasicMaterial({ map: fa.ringTex, color: 16776434, transparent: true, opacity: 0.88, depthWrite: false }), et = new e.Mesh(fa.ringGeo, ni), Rt = Lo === 0 ? 0.24 : 0.18;
-                et.position.set(v, 0.808 + X, L), et.scale.set(Rt, 1, Rt), et.renderOrder = 4, q.add(et), W.rings.push({ mesh: et, mat: ni, baseScale: Rt, speed: Lo === 0 ? C ? 1.45 : 1.1 : C ? 0.85 : 0.65, life: Lo === 0 ? 0.85 : 1.35, maxOp: Lo === 0 ? 0.88 : 0.72 });
+                et.position.set(v, 0.808 + X, L), et.scale.set(Rt, 1, Rt), et.renderOrder = 5, q.add(et), W.rings.push({ mesh: et, mat: ni, baseScale: Rt, speed: Lo === 0 ? C ? 1.45 : 1.1 : C ? 0.85 : 0.65, life: Lo === 0 ? 0.85 : 1.35, maxOp: Lo === 0 ? 0.88 : 0.72 });
               }
               var Dt = new e.MeshBasicMaterial({ map: fa.foamTex, color: 16776437, transparent: true, opacity: C ? 0.78 : 0.58, depthWrite: false }), ra = new e.Mesh(fa.ringGeo, Dt), at = C ? 0.42 : 0.3;
-              ra.position.set(v, 0.806 + X, L), ra.scale.set(at, 1, at), ra.rotation.y = Math.random() * Math.PI * 2, ra.renderOrder = 4, q.add(ra), W.foam = ra, W.foamMat = Dt, W.foamScale = at, W.foamOp = Dt.opacity, window.__moonSplashes.push(W);
+              ra.position.set(v, 0.806 + X, L), ra.scale.set(at, 1, at), ra.rotation.y = Math.random() * Math.PI * 2, ra.renderOrder = 5, q.add(ra), W.foam = ra, W.foamMat = Dt, W.foamScale = at, W.foamOp = Dt.opacity, window.__moonSplashes.push(W);
             }
           }, cc = function(v, L, C, q) {
             if (!(!q || window.__moonBubbles.length > 48)) {
@@ -1866,7 +2004,7 @@ vec3 _jadeSample(vec3 p, float depth){
           }, hc = function(v, L, C, q, X, W, F) {
             if (!(!F || window.__moonSheds.length > 42)) {
               var ae = 8e-3 + Math.random() * 0.01, de = new e.MeshPhysicalMaterial({ color: 16055551, roughness: 0.04, clearcoat: 1, envMap: Zt, envMapIntensity: 1.35, transparent: true, opacity: 0.9, depthWrite: false }), Z = new e.Mesh(fa.dropGeo, de);
-              Z.position.set(v, L, C), Z.scale.setScalar(ae), Z.renderOrder = 4, F.add(Z), window.__moonSheds.push({ mesh: Z, mat: de, r: ae, vx: q + (Math.random() - 0.5) * 0.32, vy: X * 0.35 + (Math.random() - 0.5) * 0.25, vz: W + (Math.random() - 0.5) * 0.32, age: 0 });
+              Z.position.set(v, L, C), Z.scale.setScalar(ae), Z.renderOrder = 5, F.add(Z), window.__moonSheds.push({ mesh: Z, mat: de, r: ae, vx: q + (Math.random() - 0.5) * 0.32, vy: X * 0.35 + (Math.random() - 0.5) * 0.25, vz: W + (Math.random() - 0.5) * 0.32, age: 0 });
             }
           }, Kl = function(v, L, C, q) {
             var X = 1 - L, W = X * X, F = L * L, ae = W * X, de = 3 * W * L, Z = 3 * X * F, be = F * L;
@@ -1893,7 +2031,7 @@ vec3 _jadeSample(vec3 p, float depth){
             }
             return null;
           }, vc = function(v, L) {
-            var C = L < 0.8 ? Math.min(1, (0.8 - L) / 0.55) : 0, q = L < 0.8 ? 1 : 5;
+            var C = L < 0.8 ? Math.min(1, (0.8 - L) / 0.55) : 0, q = L < 0.8 ? 1 : 6;
             if (v.lastRenderOrder !== q && (v.lastRenderOrder = q, v.group.traverse(function(F) {
               F.isMesh && (F.renderOrder = q);
             })), v.mats) for (var X = 0; X < v.mats.length; X++) {
@@ -2000,6 +2138,43 @@ vec3 _jadeSample(vec3 p, float depth){
             o.flapPhase = (o.flapPhase || o.phase) + bc * (1 - 0.78 * o.glideMix) * r;
             var hs = Math.sin(o.flapPhase), Sc = Math.sin(o.flapPhase - 0.72), Pc = Math.cos(o.flapPhase), Tc = hs * 0.64, zc = Sc * 0.56 - 0.14, Cc = 0.24, kc = -0.34, ms = Tc * (1 - o.glideMix) + Cc * o.glideMix, vs = zc * (1 - o.glideMix) + kc * o.glideMix, ps = Pc * 0.14 * (1 - o.glideMix) * (1 - o.fold);
             o.wingL && o.wingR && (o.wingL.rotation.z = ms * (1 - o.fold) - 0.18 * o.fold, o.wingR.rotation.z = -ms * (1 - o.fold) + 0.18 * o.fold, o.wingL.rotation.y = 1.08 * o.fold, o.wingR.rotation.y = -1.08 * o.fold, o.wingL.rotation.x = ps, o.wingR.rotation.x = ps), o.elbowL && o.elbowR && (o.elbowL.rotation.z = vs * (1 - o.fold), o.elbowR.rotation.z = -vs * (1 - o.fold), o.elbowL.rotation.y = 0.42 * o.fold, o.elbowR.rotation.y = -0.42 * o.fold), o.body && (o.body.position.y = -hs * 0.011 * (1 - o.glideMix) * (1 - o.fold)), o.head && (o.head.rotation.y = -o.bank * 0.55, o.head.rotation.x = o.pitch * 0.22), o.tail && (o.tail.rotation.x = i0 * 0.28);
+            if (o.refl && o.reflMats) {
+              var gWaterY = 0.8 + pe(x.x, x.z), gH = x.y - gWaterY;
+              if (gH < -0.26 || gH > 1.72 || y <= 0.01) {
+                o.refl.group.visible = false;
+              } else {
+                var tHigh = Math.max(0, Math.min(1, (1.72 - gH) / 1.27));
+                tHigh = tHigh * tHigh * (3 - 2 * tHigh);
+                var tSub = gH < -0.04 ? Math.max(0, Math.min(1, (gH + 0.26) / 0.22)) : 1;
+                tSub = tSub * tSub * (3 - 2 * tSub);
+                var hFade = tHigh * tSub;
+                if (hFade <= 0.015) {
+                  o.refl.group.visible = false;
+                } else {
+                  o.refl.group.visible = true;
+                  o.refl.group.position.set(x.x, 2 * gWaterY - x.y, x.z);
+                  o.refl.group.rotation.set(-o.pitch, o.heading, -o.bank);
+                  o.refl.wingL && o.wingL && o.refl.wingL.rotation.copy(o.wingL.rotation);
+                  o.refl.wingR && o.wingR && o.refl.wingR.rotation.copy(o.wingR.rotation);
+                  o.refl.elbowL && o.elbowL && o.refl.elbowL.rotation.copy(o.elbowL.rotation);
+                  o.refl.elbowR && o.elbowR && o.refl.elbowR.rotation.copy(o.elbowR.rotation);
+                  o.refl.body && o.body && (o.refl.body.position.y = o.body.position.y);
+                  o.refl.head && o.head && o.refl.head.rotation.copy(o.head.rotation);
+                  o.refl.tail && o.tail && o.refl.tail.rotation.copy(o.tail.rotation);
+                  var ripStr = Math.abs(gH) < 0.45 ? 1.15 * (1 - Math.abs(gH) / 0.45) + 0.35 : 0.25;
+                  var gDist = 1.0 + Math.max(0, gH) * 0.85, gDw = hFade >= 0.28;
+                  for (var rmi = 0; rmi < o.reflMats.length; rmi++) {
+                    var rm = o.reflMats[rmi];
+                    rm.uniforms.uWaterY.value = gWaterY;
+                    rm.uniforms.uOpacity.value = y * hFade;
+                    rm.uniforms.uDistort.value = gDist;
+                    rm.uniforms.uRippleOrigin.value.set(x.x, x.z);
+                    rm.uniforms.uRippleStrength.value = ripStr;
+                    rm.depthWrite !== gDw && (rm.depthWrite = gDw);
+                  }
+                }
+              }
+            }
           }
           if (window.__moonSplashes) for (var Gr = window.__moonSplashes.length - 1; Gr >= 0; Gr--) {
             var D = window.__moonSplashes[Gr];

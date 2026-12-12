@@ -2469,7 +2469,7 @@ vec3 _jadeSample(vec3 p, float depth){
     if (musicBtn) return musicBtn.classList.contains("muted");
     try { return localStorage.getItem("moon:soundOn") !== "1"; } catch (e) { return true; }
   }
-  function isIOSorMac() { var ua = navigator.userAgent || ""; if (/iPhone|iPad|iPod/.test(ua)) return true; if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true; if (/Mac/.test(navigator.platform || "")) return true; return false; }
+  function isIOSorMac() { var ua = navigator.userAgent || ""; if (/iPhone|iPad|iPod/.test(ua)) return true; if (navigator.userAgentData && /iOS|macOS/.test(navigator.userAgentData.platform || "")) return true; if (/Apple/.test(navigator.vendor || "") && navigator.maxTouchPoints > 0) return true; if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true; if (/Mac/.test(navigator.platform || "")) return true; return false; }
   function muteNote() {
     if (!isIOSorMac()) return guideLang === "en"
       ? " If you still can't hear anything, adjust your device's volume."

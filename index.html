@@ -246,43 +246,29 @@ try {
     for (var n = 0, i = 0.5, l = 0; l < 4; l++) n += i * Tn(e, a), e *= 2.04, a *= 2.04, i *= 0.5;
     return n;
   }
-  var ri = null, ii = null;
+  var ri = null, ii = null, pyTopBgImg = null;
   function Os() {
     if (ri) return ri;
     var e = document.createElement("canvas"), a = 512;
     e.width = a, e.height = a;
     for (var n = e.getContext("2d"), i = n.createImageData(a, a), l = i.data, s = 0; s < a; s++) for (var d = 0; d < a; d++) {
       var uCoord = d / a, vCoord = s / a;
-      var wFault = vo(uCoord * 3.4 + 1.2, vCoord * 3.4 - 0.9) * 0.13;
-      var fDist = (uCoord * 0.74 + vCoord * 0.67) - 0.54 + wFault;
-      var fSide = fDist > 0 ? 1 : -1;
-      var sx = uCoord * 3.8 + fSide * 0.22 + 1.1;
-      var sy = vCoord * 3.8 - fSide * 0.16 + 0.8;
-      var f2Dist = (uCoord * 0.42 - vCoord * 0.91) + 0.22 + vo(uCoord * 5.2, vCoord * 5.2) * 0.08;
-      var f2Side = f2Dist > 0 ? 0.06 : -0.06;
-      sx += f2Side, sy += f2Side;
-      var g = vo(sx * 0.95 + 1.3, sy * 0.95 + 0.7);
-      var m = vo(sx * 1.48 + g * 1.55, sy * 1.48 - g * 1.3);
-      var root1 = Math.pow(Math.max(0, 1 - Math.abs(m - 0.51) * 3.4), 2.2);
-      var root2 = Math.pow(Math.max(0, 1 - Math.abs(vo(sx * 2.3 - g * 0.8, sy * 2.3 + g * 0.9) - 0.48) * 3.8), 2.4);
-      var colorRoot = Math.min(1, root1 * 0.82 + root2 * 0.55);
-      var diffuseVein = vo(sx * 2.6 - g * 0.6, sy * 2.6 + g * 0.7);
-      var cottonNoise = Tn(sx * 5.4 + g * 1.8, sy * 5.4 - g * 1.5);
-      var cotton = cottonNoise > 0.63 ? Math.pow((cottonNoise - 0.63) / 0.37, 1.9) : 0;
-      var crackDist = fDist * 85;
-      var crackCore = Math.exp(-crackDist * crackDist);
-      var waterLineDist = (fDist - 0.005) * 160;
-      var waterLine = Math.exp(-waterLineDist * waterLineDist);
-      var rust = crackCore * (0.65 + 0.35 * vo(uCoord * 8.5, vCoord * 8.5));
-      var crys = Ba(Math.floor(d * 0.82 + g * 3.5), Math.floor(s * 0.82 - g * 3));
-      var flyWing = crys > 0.87 ? (crys - 0.87) * 4.6 : 0;
-      var fineTex = (Tn(d * 0.16 + g * 2, s * 0.16 - g * 2) - 0.5) * 8;
-      var baseT = 0.3 + 0.5 * m + 0.15 * diffuseVein;
-      var rVal = 5 + 14 * baseT + 34 * colorRoot + 145 * rust + 82 * cotton + 120 * waterLine + 14 * flyWing + fineTex * 0.4;
-      var gVal = 38 + 68 * baseT + 92 * colorRoot + 98 * rust + 108 * cotton + 155 * waterLine + 26 * flyWing + fineTex;
-      var bVal = 20 + 36 * baseT + 40 * colorRoot + 16 * rust + 90 * cotton + 132 * waterLine + 16 * flyWing + fineTex * 0.5;
+      var w1 = vo(uCoord * 1.9 + 1.4, vCoord * 1.9 - 0.8);
+      var w2 = vo(uCoord * 1.9 - 2.3, vCoord * 1.9 + 1.7);
+      var f1 = vo(uCoord * 2.4 + (w1 - 0.5) * 1.35, vCoord * 2.4 + (w2 - 0.5) * 1.15);
+      var f2 = vo(uCoord * 4.6 - (w2 - 0.5) * 0.7, vCoord * 4.6 + (w1 - 0.5) * 0.7);
+      var coreTone = Math.max(0, Math.min(1, (f1 * 0.68 + f2 * 0.32 - 0.24) / 0.54));
+      var silkBand = Math.pow(Math.max(0, 1 - Math.abs(f1 - 0.5) * 3.1), 1.9);
+      var rad = Math.min(1, Math.hypot(uCoord - 0.5, vCoord - 0.5) * 1.45);
+      var lume = 1.05 - 0.12 * rad * rad;
+      var rLin = (0.005 + 0.010 * coreTone + 0.020 * silkBand) * lume;
+      var gLin = (0.115 + 0.190 * coreTone + 0.260 * silkBand) * lume;
+      var bLin = (0.036 + 0.056 * coreTone + 0.078 * silkBand) * lume;
       var Ae = (s * a + d) * 4;
-      l[Ae] = Math.max(0, Math.min(255, rVal)), l[Ae + 1] = Math.max(0, Math.min(255, gVal)), l[Ae + 2] = Math.max(0, Math.min(255, bVal)), l[Ae + 3] = 255;
+      l[Ae] = Math.min(255, Math.round(Math.pow(rLin, 1 / 2.2) * 255));
+      l[Ae + 1] = Math.min(255, Math.round(Math.pow(gLin, 1 / 2.2) * 255));
+      l[Ae + 2] = Math.min(255, Math.round(Math.pow(bLin, 1 / 2.2) * 255));
+      l[Ae + 3] = 255;
     }
     return n.putImageData(i, 0, 0), ri = e, e;
   }
@@ -433,10 +419,15 @@ try {
   function Bo() {
     var e = Math.min(window.devicePixelRatio || 1, 2), a = qo.clientWidth || window.innerWidth, n = qo.clientHeight || window.innerHeight;
     if (Xa = a >= Zs ? Ys : Ns, qo.width = a * e, qo.height = n * e, Ha.setTransform(e, 0, 0, e, 0, 0), u === "wood") {
-      var i = Os(), l = Math.max(a / i.width, n / i.height), s = i.width * l, d = i.height * l;
+      if (!pyTopBgImg) {
+        pyTopBgImg = new Image();
+        pyTopBgImg.onload = function() { u === "wood" && Bo(); };
+        pyTopBgImg.src = "images/jade/py.webp?v=2";
+      }
+      var i = pyTopBgImg.complete && pyTopBgImg.naturalWidth ? pyTopBgImg : Os(), iw = i.naturalWidth || i.width, ih = i.naturalHeight || i.height, l = Math.max(a / iw, n / ih), s = iw * l, d = ih * l;
       Ha.imageSmoothingEnabled = true, Ha.drawImage(i, (a - s) * 0.5, (n - d) * 0.5, s, d);
-      var M = Ha.createRadialGradient(a * 0.36, n * 0.3, Math.min(a, n) * 0.08, a * 0.5, n * 0.5, Math.hypot(a, n) * 0.65);
-      M.addColorStop(0, "rgba(180,255,210,0.08)"), M.addColorStop(0.55, "rgba(0,0,0,0)"), M.addColorStop(1, "rgba(2,14,8,0.42)"), Ha.fillStyle = M, Ha.fillRect(0, 0, a, n);
+      var M = Ha.createRadialGradient(a * 0.34, n * 0.28, Math.min(a, n) * 0.06, a * 0.5, n * 0.5, Math.hypot(a, n) * 0.65);
+      M.addColorStop(0, "rgba(130,255,175,0.16)"), M.addColorStop(0.42, "rgba(40,180,95,0.05)"), M.addColorStop(1, "rgba(2,18,8,0.44)"), Ha.fillStyle = M, Ha.fillRect(0, 0, a, n);
       return;
     }
     Ha.fillStyle = "#2fa8dd", Ha.fillRect(0, 0, a, n);
@@ -932,9 +923,9 @@ try {
   });
   var $0 = [{ file: "star.png", u: 12, v: 75 }, { file: "heart.png", u: 58, v: 110 }, { file: "fish.png", u: 105, v: 40 }, { file: "dolphin.png", u: 150, v: 95 }, { file: "blowfish.png", u: 195, v: 120 }, { file: "whale.png", u: 240, v: 55 }, { file: "sparkles.png", u: 285, v: 85 }, { file: "yellowheart.png", u: 330, v: 35 }];
   function dd(e) {
-    var a = /iPad|iPhone|iPod/.test(navigator.userAgent || ""), n = document.getElementById("gl"), i;
+    var a = /iPad|iPhone|iPod/.test(navigator.userAgent || "") || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1, isMobile = a || /Android/i.test(navigator.userAgent || ""), n = document.getElementById("gl"), i;
     try {
-      i = new e.WebGLRenderer({ canvas: n, antialias: true, alpha: true, powerPreference: "high-performance" }), i.shadowMap.enabled = true, i.shadowMap.type = e.PCFSoftShadowMap, n.addEventListener("webglcontextlost", function(t) {
+      i = new e.WebGLRenderer({ canvas: n, antialias: true, alpha: true, powerPreference: "high-performance" }), i.shadowMap.enabled = true, i.shadowMap.type = e.PCFSoftShadowMap, i.shadowMap.autoUpdate = false, i.shadowMap.needsUpdate = true, n.addEventListener("webglcontextlost", function(t) {
         t.preventDefault();
       }, false), n.addEventListener("webglcontextrestored", function() {
         Ke = true;
@@ -979,7 +970,7 @@ try {
     }
     window.__moonCamView = E, window.__moonToggleCam = Ae;
     var ve = new e.DirectionalLight(u === "wood" ? 16773848 : 16755268, u === "wood" ? 0.78 : 0.85);
-    ve.position.set(-2.5, 5, -2.5), l.add(ve), ve.castShadow = true, ve.shadow.mapSize.width = 1024, ve.shadow.mapSize.height = 1024, ve.shadow.camera.left = -1.6, ve.shadow.camera.right = 1.6, ve.shadow.camera.top = 1.6, ve.shadow.camera.bottom = -1.6, ve.shadow.camera.near = 1, ve.shadow.camera.far = 15, ve.shadow.bias = -5e-4, window.__moonKey = ve;
+    ve.position.set(-2.5, 5, -2.5), l.add(ve), ve.castShadow = true, ve.shadow.mapSize.width = isMobile ? 512 : 1024, ve.shadow.mapSize.height = isMobile ? 512 : 1024, ve.shadow.camera.left = -1.6, ve.shadow.camera.right = 1.6, ve.shadow.camera.top = 1.6, ve.shadow.camera.bottom = -1.6, ve.shadow.camera.near = 1, ve.shadow.camera.far = 15, ve.shadow.bias = -5e-4, window.__moonKey = ve;
     var ia = new e.DirectionalLight(u === "wood" ? 16777215 : 16770218, u === "wood" ? 0 : 0.55);
     ia.position.set(3, 2, 2), l.add(ia), window.__moonFill = ia;
     var Qe = new e.AmbientLight(u === "wood" ? 16777215 : 16772818, u === "wood" ? 0.46 : 0.85);
@@ -1002,27 +993,65 @@ try {
       }
       t.putImageData(p, 0, 0), r.putImageData(T, 0, 0), c.putImageData(b, 0, 0);
     })();
+    function _ih3(x, y, z) {
+      var h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647);
+      h = Math.imul(h ^ h >>> 13, 1274126177);
+      return ((h ^ h >>> 16) >>> 0) / 4294967296;
+    }
+    var noise3DSz = 64, noise3DData = new Uint8Array(noise3DSz * noise3DSz * noise3DSz * 4);
+    for (var nz = 0; nz < noise3DSz; nz++) for (var ny = 0; ny < noise3DSz; ny++) for (var nx = 0; nx < noise3DSz; nx++) {
+      var n3Idx = ((nz * noise3DSz + ny) * noise3DSz + nx) * 4;
+      noise3DData[n3Idx] = Math.min(255, Math.floor(_ih3(nx, ny, nz) * 256));
+      noise3DData[n3Idx + 1] = Math.min(255, Math.floor(_ih3((nx + 17) & 63, (ny + 31) & 63, (nz + 47) & 63) * 256));
+      noise3DData[n3Idx + 2] = Math.min(255, Math.floor(_ih3((nx + 43) & 63, (ny + 11) & 63, (nz + 29) & 63) * 256));
+      noise3DData[n3Idx + 3] = 255;
+    }
+    var jadeNoise3D = new e.Data3DTexture(noise3DData, noise3DSz, noise3DSz, noise3DSz);
+    jadeNoise3D.format = e.RGBAFormat, jadeNoise3D.wrapS = e.RepeatWrapping, jadeNoise3D.wrapT = e.RepeatWrapping, jadeNoise3D.wrapR = e.RepeatWrapping, jadeNoise3D.magFilter = e.LinearFilter, jadeNoise3D.minFilter = e.LinearFilter, jadeNoise3D.generateMipmaps = false, jadeNoise3D.needsUpdate = true;
+    var JadeNoiseGLSL = [
+      "uniform highp sampler3D uNoise3D;",
+      "float _n3T(vec3 x){",
+      "  vec3 p=floor(x), f=x-p; f=f*f*(3.0-2.0*f);",
+      "  vec3 mp=p-64.0*floor(p*(1.0/64.0));",
+      "  vec3 uvw=(mp+f+0.5)*(1.0/64.0);",
+      "  return texture(uNoise3D,uvw).r;",
+      "}",
+      "float _fbm3T3(vec3 p){",
+      "  float v=0.535*_n3T(p); p=p*2.03+vec3(13.1,7.7,5.3);",
+      "  v+=0.268*_n3T(p); p=p*2.03+vec3(13.1,7.7,5.3);",
+      "  v+=0.1345*_n3T(p);",
+      "  return v;",
+      "}",
+      "float _fbm3T(vec3 p){",
+      "  float v=0.0, a=0.5;",
+      "  for(int i=0;i<4;i++){ v+=a*_n3T(p); p=p*2.03+vec3(13.1,7.7,5.3); a*=0.5; }",
+      "  return v;",
+      "}"
+    ].join("\n");
     var $e = new e.CanvasTexture(Te);
     $e.colorSpace = e.SRGBColorSpace;
     var Ye = new e.CanvasTexture(ce), w = new e.CanvasTexture(Ne), S = new e.MeshPhysicalMaterial({ map: $e, bumpMap: Ye, bumpScale: 0.022, roughnessMap: w, roughness: 0.26, metalness: 0.76, clearcoat: 0.18, clearcoatRoughness: 0.38, envMapIntensity: 1.05 });
+    S.userData.uNoise3D = { value: jadeNoise3D };
     S.onBeforeCompile = function(t) {
+      t.uniforms.uNoise3D = S.userData.uNoise3D;
       t.vertexShader = `varying vec3 vRingPos;
 varying vec3 vRMV0;
 varying vec3 vRMV1;
 ` + t.vertexShader, t.vertexShader = t.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
   vRingPos = transformed;
   vRMV0 = vec3(modelViewMatrix[0][0], modelViewMatrix[0][1], modelViewMatrix[0][2]);
-  vRMV1 = vec3(modelViewMatrix[1][0], modelViewMatrix[1][1], modelViewMatrix[1][2]);`), t.fragmentShader = `varying vec3 vRingPos;
+  vRMV1 = vec3(modelViewMatrix[1][0], modelViewMatrix[1][1], modelViewMatrix[1][2]);`), t.fragmentShader = `uniform highp sampler3D uNoise3D;
+varying vec3 vRingPos;
 varying vec3 vRMV0;
 varying vec3 vRMV1;
-float _gH1(vec2 p){ vec3 p3=fract(vec3(p.xyx)*0.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
-vec2 _gH2(vec2 p){ vec3 p3=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973)); p3+=dot(p3,p3.yzx+33.33); return fract((p3.xx+p3.yz)*p3.zy); }
 ` + t.fragmentShader, t.fragmentShader = t.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-  float gGr1 = _gH1(floor(vRingPos.xy * 185.0));
+  vec3 gN1 = texture(uNoise3D, vec3(vRingPos.xy * 0.6, 0.125)).rgb;
+  vec3 gN2 = texture(uNoise3D, vec3(vRingPos.xy * 1.2 + vec2(0.37, 0.19), 0.625)).rgb;
+  float gGr1 = gN1.r * 0.65 + gN2.r * 0.35;
   roughnessFactor = clamp(roughnessFactor + (gGr1 - 0.5) * 0.22, 0.08, 0.58);`), t.fragmentShader = t.fragmentShader.replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
-  vec2 gT1 = _gH2(floor(vRingPos.xy * 175.0)) - 0.5;
-  vec2 gT2 = _gH2(floor(vRingPos.xy * 340.0 + 7.3)) - 0.5;
-  vec2 gTilt = gT1 * 0.16 + gT2 * 0.11;
+  vec2 gT1 = gN1.gb - 0.5;
+  vec2 gT2 = gN2.gb - 0.5;
+  vec2 gTilt = gT1 * 0.14 + gT2 * 0.09;
   normal = normalize(normal + vRMV0 * gTilt.x + vRMV1 * gTilt.y);`);
     };
     var f = new e.Mesh(new e.RingGeometry(Pe, Pe + Na, 96), S);
@@ -1068,8 +1097,8 @@ vec2 _gH2(vec2 p){ vec3 p3=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973)); p3+=do
     var qn = new e.ShaderMaterial({ uniforms: { uTime: xo.uniforms.uTime, uOpacity: { value: 0 } }, vertexShader: ["varying vec3 vWPos;", "void main(){", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
 `), fragmentShader: ["uniform float uTime;", "uniform float uOpacity;", "varying vec3 vWPos;", Ra, "void main(){", "  vec3 baseFloor = vec3(0.05, 0.37, 0.66);", "  vec3 caus = _causticRGB(vWPos.xz * 0.85, uTime);", "  float shadowDist = length(vWPos.xz - vec2(0.28, 0.36));", "  float moonShad = smoothstep(0.65, 1.48, shadowDist);", "  vec3 lit = baseFloor * (0.62 + 0.38 * moonShad);", "  lit += caus * vec3(1.0, 0.90, 0.65) * (0.45 * (0.35 + 0.65 * moonShad));", "  gl_FragColor = vec4(lit, uOpacity);", "}"].join(`
 `), transparent: true, depthWrite: false }), Bn = new e.Mesh(new e.PlaneGeometry(3.96, 3.96, 16, 16), qn);
-    Bn.rotation.x = -Math.PI / 2, Bn.position.y = -1.97, Bn.renderOrder = 0, oe.add(Bn), Oe = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 1 }, uBallY: { value: 0 }, uRimR: { value: Pe }, uRimY: { value: N + 0.01 }, uKeyDir: { value: new e.Vector3(-2.5, 5, -2.5).normalize() } }, vertexShader: ["varying vec3 vWPos;", "void main(){", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
-`), fragmentShader: ["uniform float uOpacity;uniform float uBallY;uniform float uRimR;uniform float uRimY;uniform vec3 uKeyDir;varying vec3 vWPos;", Ra, "void main(){", "  float r = length(vWPos.xz);", "  float dy = uRimY - uBallY;", "  float rBall = sqrt(max(0.0, 1.0 - dy * dy));", "  if (r < rBall - 0.003) discard;", "  if (r > uRimR + 0.003) discard;", "  float zDepth = sqrt(max(0.001, 1.0 - min(r * r, 0.999)));", "  float socketY = uRimY - (1.0 - zDepth);", "  vec3 pSocket = vec3(vWPos.x, socketY + 0.667, vWPos.z);", "  vec3 fn = normalize(vec3(0.62, 0.42, 0.66));", "  float wFault = _n3(pSocket * 1.8 + vec3(1.2, -0.8, 1.5)) * 0.12;", "  float fDist = dot(pSocket, fn) - 0.18 + wFault;", "  float fSide = sign(fDist);", "  vec3 pShift = pSocket + fSide * vec3(0.095, -0.052, 0.082);", "  float w = _fbm3(pShift * 0.72 + vec3(1.1, -0.7, 1.9));", "  float f1 = _fbm3(pShift * 1.05 + vec3(w * 1.4, -w * 1.1, w * 0.85));", "  float root = pow(max(0.0, 1.0 - abs(f1 - 0.50) * 3.6), 2.2);", "  float vein = smoothstep(0.42, 0.76, f1);", "  float cotton = smoothstep(0.66, 0.92, _n3(pShift * 5.8 - vec3(w * 1.5, -w, w * 1.2)));", "  float crys = _n3(pSocket * 16.0);", "  vec3 deepPine = vec3(0.005, 0.065, 0.032);", "  vec3 midEm    = vec3(0.022, 0.22, 0.10);", "  vec3 brightEm = vec3(0.068, 0.42, 0.18);", "  vec3 icyWhite = vec3(0.62, 0.84, 0.72);", "  vec3 amberRust= vec3(0.38, 0.24, 0.06);", "  vec3 jadeCol  = mix(deepPine, midEm, smoothstep(0.22, 0.74, f1));", "  jadeCol       = mix(jadeCol, brightEm, clamp(root * 0.75 + vein * 0.45, 0.0, 1.0));", "  jadeCol       = mix(jadeCol, icyWhite, cotton * 0.22);", "  float crackCore = exp(-fDist * fDist * 650.0);", "  jadeCol       = mix(jadeCol, amberRust, crackCore * 0.45);", "  jadeCol      *= 0.92 + 0.16 * crys;", "  vec3 nSocket = normalize(vec3(-vWPos.x * 1.5, zDepth, -vWPos.z * 1.5));", "  float ndl = max(0.0, dot(nSocket, uKeyDir));", "  float diff = 0.28 + 0.45 * ndl;", "  vec2 dir = r > 1e-4 ? vWPos.xz / r : vec2(0.0);", "  vec2 lightDir2 = normalize(vec2(-2.5, -2.5));", "  float lightAlign = dot(dir, lightDir2);", "  float rimDist = uRimR - r;", "  float rimShadow = smoothstep(0.065, 0.0, rimDist) * clamp(-lightAlign * 0.65 + 0.6, 0.25, 1.0);", "  float depthRatio = smoothstep(rBall, uRimR, r);", "  float cavityAO = mix(0.32, 0.78, depthRatio);", "  float ballContact = smoothstep(rBall - 0.002, rBall + 0.038, r);", "  float contactCrevice = mix(0.30, 1.0, ballContact);", "  vec3 lit = jadeCol * diff * cavityAO * (1.0 - 0.68 * rimShadow) * contactCrevice;", "  lit += vec3(0.015, 0.06, 0.03) * smoothstep(0.6, 1.0, depthRatio) * max(0.0, lightAlign);", "  gl_FragColor = vec4(lit, uOpacity);", "}"].join(`
+    Bn.rotation.x = -Math.PI / 2, Bn.position.y = -1.97, Bn.renderOrder = 0, oe.add(Bn), Oe = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 1 }, uBallY: { value: 0 }, uRimR: { value: Pe }, uRimY: { value: N + 0.01 }, uKeyDir: { value: new e.Vector3(-2.5, 5, -2.5).normalize() }, uNoise3D: { value: jadeNoise3D } }, vertexShader: ["varying vec3 vWPos;", "void main(){", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
+`), fragmentShader: ["uniform float uOpacity;uniform float uBallY;uniform float uRimR;uniform float uRimY;uniform vec3 uKeyDir;varying vec3 vWPos;", JadeNoiseGLSL, "void main(){", "  float r = length(vWPos.xz);", "  float dy = uRimY - uBallY;", "  float rBall = sqrt(max(0.0, 1.0 - dy * dy));", "  if (r < rBall - 0.003) discard;", "  if (r > uRimR + 0.003) discard;", "  float zDepth = sqrt(max(0.001, 1.0 - min(r * r, 0.999)));", "  float socketY = uRimY - (1.0 - zDepth);", "  vec3 pSocket = vec3(vWPos.x, socketY + 0.667, vWPos.z);", "  float w = _fbm3T3(pSocket * 0.48 + vec3(1.4, -0.8, 2.1));", "  float f1 = _fbm3T(pSocket * 0.72 + vec3(w * 1.25, -w * 1.05, w * 0.85));", "  float silk = pow(max(0.0, 1.0 - abs(f1 - 0.50) * 3.1), 1.9);", "  vec3 deepEm = vec3(0.005, 0.115, 0.036);", "  vec3 midEm  = vec3(0.015, 0.305, 0.092);", "  vec3 yangEm = vec3(0.028, 0.485, 0.145);", "  vec3 jadeCol = mix(deepEm, midEm, smoothstep(0.24, 0.76, f1));", "  jadeCol = mix(jadeCol, yangEm, clamp(silk * 0.65, 0.0, 1.0));", "  vec3 nSocket = normalize(vec3(-vWPos.x * 1.5, zDepth, -vWPos.z * 1.5));", "  float ndl = max(0.0, dot(nSocket, uKeyDir));", "  float diff = 0.32 + 0.48 * ndl;", "  vec2 dir = r > 1e-4 ? vWPos.xz / r : vec2(0.0);", "  vec2 lightDir2 = normalize(vec2(-2.5, -2.5));", "  float lightAlign = dot(dir, lightDir2);", "  float rimDist = uRimR - r;", "  float rimShadow = smoothstep(0.065, 0.0, rimDist) * clamp(-lightAlign * 0.65 + 0.6, 0.25, 1.0);", "  float depthRatio = smoothstep(rBall, uRimR, r);", "  float cavityAO = mix(0.36, 0.84, depthRatio);", "  float ballContact = smoothstep(rBall - 0.002, rBall + 0.038, r);", "  float contactCrevice = mix(0.34, 1.0, ballContact);", "  vec3 lit = jadeCol * diff * cavityAO * (1.0 - 0.64 * rimShadow) * contactCrevice;", "  lit += vec3(0.022, 0.095, 0.042) * smoothstep(0.55, 1.0, depthRatio) * max(0.0, lightAlign);", "  gl_FragColor = vec4(lit, uOpacity);", "}"].join(`
 `), transparent: true, depthWrite: false }), xe = new e.Mesh(new e.CircleGeometry(Pe + 2e-3, 96), Oe), xe.rotation.x = -Math.PI / 2, xe.position.y = N + 0.01, xe.renderOrder = 1, xe.visible = false, l.add(xe), window.__moonTopWell = xe;
     var Ja = new e.MeshPhysicalMaterial({ color: 2011378, transparent: true, opacity: 0, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, ior: 1.333, depthWrite: false, envMap: window.__moonEnvStudio || null, envMapIntensity: 0.95, toneMapped: true, flatShading: false });
     Ja.userData.uTime = { value: 0 }, Ja.onBeforeCompile = function(t) {
@@ -1518,17 +1547,100 @@ varying float vWaveH;
       }), rf.group.visible = false, oe.add(rf.group);
       Cl.push({ group: r.group, body: r.body, head: r.head, tail: r.tail, wingL: r.wingL, elbowL: r.elbow, wingR: r.wingR, elbowR: r.elbow, mats: r.mats, refl: rf, reflMats: rfMats, scale: t.scale, speed: t.speed, phase: t.phase, turn: t.turn, heading: Math.random() * Math.PI * 2, target: null, timer: 0, t: 0, flapPhase: t.phase, glideMix: 0, bank: 0, pitch: 0, high: Math.random() < 0.5, stunt: null, stuntT: 0, water: false, prevY: 3, splashedIn: false, fold: 0, divePlan: null, bezier: null, shedTimer: 0, bubbleTimer: 0 });
     });
-    var Li = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 0 }, uKeyDir: { value: new e.Vector3(-2.5, 5, -2.5).normalize() } }, vertexShader: ["varying vec3 vWPos;", "varying vec3 vWNorm;", "varying vec3 vObjPos;", "varying vec3 vObjNorm;", "varying vec3 vViewObj;", "void main(){", "  vObjPos = position;", "  vObjNorm = normalize(normal);", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  vWNorm = normalize(mat3(modelMatrix) * normal);", "  vViewObj = (wp.xyz - cameraPosition) * mat3(modelMatrix);", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
-`), fragmentShader: ["uniform float uOpacity;", "uniform vec3 uKeyDir;", "varying vec3 vWPos;", "varying vec3 vWNorm;", "varying vec3 vObjPos;", "varying vec3 vObjNorm;", "varying vec3 vViewObj;", Ra, "vec3 _emSample(vec3 p, float d){", "  vec3 fn = normalize(vec3(0.62, 0.42, 0.66));", "  float wFault = _n3(p * 1.8 + vec3(1.2, -0.8, 1.5)) * 0.12;", "  float fDist = dot(p, fn) - 0.18 + wFault;", "  float fSide = sign(fDist);", "  vec3 pShift = p + fSide * vec3(0.095, -0.052, 0.082);", "  float w = _fbm3(pShift * 0.72 + vec3(1.1, -0.7, 1.9));", "  float f1 = _fbm3(pShift * 1.05 + vec3(w * 1.45, -w * 1.15, w * 0.85));", "  float root = pow(max(0.0, 1.0 - abs(f1 - 0.50) * 3.6), 2.2);", "  float vein = smoothstep(0.42, 0.76, f1);", "  float cotton = smoothstep(0.66, 0.92, _n3(pShift * 5.8 - vec3(w * 1.5, -w, w * 1.2)));", "  vec3 deepPine = vec3(0.005, 0.075, 0.038);", "  vec3 midEm    = vec3(0.024, 0.245, 0.115);", "  vec3 impEm    = vec3(0.075, 0.465, 0.205);", "  vec3 icyWhite = vec3(0.68, 0.88, 0.78);", "  vec3 amberRust= vec3(0.42, 0.28, 0.08);", "  vec3 col = mix(deepPine, midEm, smoothstep(0.22, 0.74, f1));", "  col = mix(col, impEm, clamp(root * 0.78 + vein * 0.45, 0.0, 1.0));", "  col = mix(col, icyWhite, cotton * (0.28 + 0.18 * d));", "  float crackCore = exp(-fDist * fDist * 650.0);", "  float crackAura = exp(-fDist * fDist * 65.0);", "  col = mix(col, amberRust, crackCore * 0.48);", "  col += icyWhite * crackCore * 0.35;", "  col = mix(col, impEm, crackAura * 0.25);", "  return col;", "}", "void main(){", "  if (vObjPos.y > 1.32 && length(vObjPos.xz) < 0.734) discard;", "  vec3 vRay = normalize(vViewObj);", "  vec3 nRef = faceforward(normalize(vObjNorm), vRay, normalize(vObjNorm));", "  vec3 refr = refract(vRay, nRef, 1.0 / 1.66);", "  vec3 s0 = _emSample(vObjPos + refr * 0.04, 0.0);", "  vec3 s1 = _emSample(vObjPos + refr * 0.22, 1.0);", "  vec3 col = s0 * 0.62 + s1 * 0.38;", "  float crys = _n3(vObjPos * 14.0);", "  col *= 0.92 + 0.16 * crys;", "  vec3 n = normalize(vWNorm);", "  vec3 vDir = normalize(cameraPosition - vWPos);", "  vec3 hVec = normalize(uKeyDir + vDir);", "  float fr = pow(1.0 - clamp(abs(dot(n, vDir)), 0.0, 1.0), 3.0);", "  float ndl = max(0.0, dot(n, uKeyDir));", "  float wrap = clamp((dot(n, uKeyDir) + 0.45) / 1.45, 0.0, 1.0);", "  float diff = 0.36 + 0.56 * (0.55 * ndl + 0.45 * wrap);", "  float spec = pow(max(0.0, dot(n, hVec)), 54.0);", "  float flyWing = pow(max(0.0, dot(normalize(n + vec3(crys - 0.5) * 0.28), hVec)), 36.0) * smoothstep(0.68, 0.92, crys);", "  float ex = smoothstep(1.90, 1.98, abs(vObjPos.x));", "  float ez = smoothstep(1.90, 1.98, abs(vObjPos.z));", "  float ey = smoothstep(1.27, 1.3335, abs(vObjPos.y));", "  float edgeBevel = clamp(ex * ez + ex * ey + ez * ey, 0.0, 1.0);", "  float holeRim = smoothstep(1.28, 1.334, vObjPos.y) * smoothstep(1.25, 0.72, length(vObjPos.xz));", "  vec3 lit = col * diff * (1.0 - 0.28 * holeRim) + vec3(0.09, 0.26, 0.16) * fr * 0.55 + vec3(0.72, 0.92, 0.80) * (spec * 0.26 + flyWing * 0.18 + edgeBevel * 0.07);", "  gl_FragColor = vec4(lit, uOpacity);", "}"].join(`
-`), transparent: true, depthWrite: true }), ht = new e.Mesh(new e.BoxGeometry(3.96, 2.667, 3.96), Li);
+    var jadeFaceLoader = new e.TextureLoader(), jadeMaxAniso = i.capabilities && i.capabilities.getMaxAnisotropy ? Math.min(4, i.capabilities.getMaxAnisotropy()) : 1;
+    var jadeSharedOpacity = { value: 0 }, jadeSharedKeyDir = { value: new e.Vector3(-2.5, 5, -2.5).normalize() };
+    var jadeVert = [
+      "varying vec2 vUv;",
+      "varying vec3 vWPos;",
+      "varying vec3 vWNorm;",
+      "varying vec3 vObjPos;",
+      "void main(){",
+      "  vUv = uv;",
+      "  vObjPos = position;",
+      "  vec4 wp = modelMatrix * vec4(position, 1.0);",
+      "  vWPos = wp.xyz;",
+      "  vWNorm = normalize(mat3(modelMatrix) * normal);",
+      "  gl_Position = projectionMatrix * viewMatrix * wp;",
+      "}"
+    ].join("\n");
+    var jadeFrag = [
+      "uniform sampler2D uMap;",
+      "uniform float uOpacity;",
+      "uniform vec3 uKeyDir;",
+      "varying vec2 vUv;",
+      "varying vec3 vWPos;",
+      "varying vec3 vWNorm;",
+      "varying vec3 vObjPos;",
+      "void main(){",
+      "  if (vObjPos.y > 1.32 && length(vObjPos.xz) < 0.734) discard;",
+      "  vec3 col = texture2D(uMap, vUv).rgb;",
+      "  vec3 n = normalize(vWNorm);",
+      "  vec3 vDir = normalize(cameraPosition - vWPos);",
+      "  vec3 hVec = normalize(uKeyDir + vDir);",
+      "  float ndv = clamp(abs(dot(n, vDir)), 0.0, 1.0);",
+      "  float ndl = max(0.0, dot(n, uKeyDir));",
+      "  float wrap = clamp((dot(n, uKeyDir) + 0.55) / 1.55, 0.0, 1.0);",
+      "  float diff = 0.40 + 0.54 * (0.50 * ndl + 0.50 * wrap);",
+      "  // 起胶: 内部透润聚光与次表面散射",
+      "  float sss = pow(clamp(dot(vDir, -uKeyDir) * 0.5 + 0.5, 0.0, 1.0), 2.1);",
+      "  float cornerDepth = 1.0 - 0.14 * smoothstep(1.4, 2.5, length(vObjPos.xz));",
+      "  // 起荧光: 玻璃种特有的青白色内部柔润晕光",
+      "  float yingMask = pow(1.0 - ndv, 2.5) * (0.45 + 0.55 * sss);",
+      "  vec3 yingGlow = vec3(0.32, 0.94, 0.56) * yingMask * 0.28;",
+      "  // 刚性: 物理极限镜面抛光与冷冽寒光反射 (IOR 1.66)",
+      "  float fresnel = 0.062 + 0.938 * pow(1.0 - ndv, 4.6);",
+      "  vec3 rVec = reflect(-vDir, n);",
+      "  float stripA = smoothstep(0.66, 0.88, rVec.y) * smoothstep(0.32, 0.68, -rVec.x * 0.6 + rVec.z * 0.8);",
+      "  float stripB = smoothstep(0.45, 0.72, rVec.y) * smoothstep(0.55, 0.85, rVec.x * 0.7 + rVec.z * 0.7);",
+      "  vec3 studioRefl = vec3(0.90, 0.98, 0.93) * (stripA * 0.58 + stripB * 0.34 + 0.10);",
+      "  float ndh = max(0.0, dot(n, hVec));",
+      "  float specSharp = pow(ndh, 190.0);",
+      "  float specSoft = pow(ndh, 38.0);",
+      "  // 精工钻石倒角棱线寒光",
+      "  float ex = smoothstep(1.956, 1.98, abs(vObjPos.x));",
+      "  float ez = smoothstep(1.956, 1.98, abs(vObjPos.z));",
+      "  float ey = smoothstep(1.312, 1.3335, abs(vObjPos.y));",
+      "  float edgeBevel = clamp(ex * ez + ex * ey + ez * ey, 0.0, 1.0);",
+      "  float holeRim = smoothstep(1.29, 1.334, vObjPos.y) * smoothstep(1.20, 0.72, length(vObjPos.xz));",
+      "  vec3 bodyCol = col * (diff * cornerDepth * (1.0 - 0.24 * holeRim) + 0.16 * sss) + vec3(0.012, 0.19, 0.058) * sss * 0.26;",
+      "  vec3 lit = bodyCol + yingGlow + studioRefl * fresnel * 0.78 + vec3(0.86, 0.99, 0.91) * (specSharp * 0.62 + specSoft * 0.12 + edgeBevel * 0.16);",
+      "  gl_FragColor = vec4(lit, uOpacity);",
+      "}"
+    ].join("\n");
+    function jadeFaceMat(file) {
+      var tex = jadeFaceLoader.load("images/jade/" + file + "?v=2", function() {
+        Ke = true;
+      });
+      tex.colorSpace = e.SRGBColorSpace;
+      tex.wrapS = e.ClampToEdgeWrapping;
+      tex.wrapT = e.ClampToEdgeWrapping;
+      tex.magFilter = e.LinearFilter;
+      tex.minFilter = e.LinearMipmapLinearFilter;
+      jadeMaxAniso > 1 && (tex.anisotropy = jadeMaxAniso);
+      return new e.ShaderMaterial({
+        uniforms: { uMap: { value: tex }, uOpacity: jadeSharedOpacity, uKeyDir: jadeSharedKeyDir },
+        vertexShader: jadeVert,
+        fragmentShader: jadeFrag,
+        transparent: true,
+        depthWrite: true
+      });
+    }
+    var jadeMats = [
+      jadeFaceMat("px.webp"),
+      jadeFaceMat("nx.webp"),
+      jadeFaceMat("py.webp"),
+      new e.MeshBasicMaterial({ color: 70409, transparent: true, opacity: 0, depthWrite: true }),
+      jadeFaceMat("pz.webp"),
+      jadeFaceMat("nz.webp")
+    ], ht = new e.Mesh(new e.BoxGeometry(3.96, 2.667, 3.96), jadeMats);
     ht.position.y = -0.6665, ea.add(ht);
-    var qi = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 0 }, uBallY: { value: 0 }, uKeyDir: { value: new e.Vector3(-2.5, 5, -2.5).normalize() } }, vertexShader: ["varying vec3 vWPos;", "varying vec3 vWNorm;", "void main(){", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  vWNorm = normalize(mat3(modelMatrix) * (-normal));", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
-`), fragmentShader: ["uniform float uOpacity;", "uniform float uBallY;", "uniform vec3 uKeyDir;", "varying vec3 vWPos;", "varying vec3 vWNorm;", Ra, "void main(){", "  vec3 p = vWPos + vec3(0.0, 0.6665, 0.0);", "  vec3 fn = normalize(vec3(0.62, 0.42, 0.66));", "  float wFault = _n3(p * 1.8 + vec3(1.2, -0.8, 1.5)) * 0.12;", "  float fDist = dot(p, fn) - 0.18 + wFault;", "  float fSide = sign(fDist);", "  vec3 pShift = p + fSide * vec3(0.095, -0.052, 0.082);", "  float w = _fbm3(pShift * 0.72 + vec3(1.1, -0.7, 1.9));", "  float f1 = _fbm3(pShift * 1.05 + vec3(w * 1.45, -w * 1.15, w * 0.85));", "  float root = pow(max(0.0, 1.0 - abs(f1 - 0.50) * 3.6), 2.2);", "  float vein = smoothstep(0.42, 0.76, f1);", "  float cotton = smoothstep(0.66, 0.92, _n3(pShift * 5.8 - vec3(w * 1.5, -w, w * 1.2)));", "  float crys = _n3(p * 14.0);", "  vec3 deepPine = vec3(0.010, 0.105, 0.050);", "  vec3 midEm    = vec3(0.028, 0.255, 0.120);", "  vec3 impEm    = vec3(0.072, 0.450, 0.198);", "  vec3 icyWhite = vec3(0.62, 0.84, 0.74);", "  vec3 amberRust= vec3(0.38, 0.25, 0.07);", "  vec3 col = mix(deepPine, midEm, smoothstep(0.22, 0.74, f1));", "  col = mix(col, impEm, clamp(root * 0.76 + vein * 0.45, 0.0, 1.0));", "  col = mix(col, icyWhite, cotton * 0.22);", "  float crackCore = exp(-fDist * fDist * 650.0);", "  float crackAura = exp(-fDist * fDist * 65.0);", "  col = mix(col, amberRust, crackCore * 0.42);", "  col += icyWhite * crackCore * 0.22;", "  col = mix(col, impEm, crackAura * 0.22);", "  col *= 0.92 + 0.16 * crys;", "  vec3 n = normalize(vWNorm);", "  float wrap = clamp((dot(n, uKeyDir) + 0.75) / 1.75, 0.0, 1.0);", "  float diff = 0.52 + 0.34 * wrap;", "  float depthAO = mix(0.64, 0.94, smoothstep(0.42, 0.672, vWPos.y));", "  float ballContactY = uBallY + 0.6787;", "  float contactFade = mix(0.76, 1.0, smoothstep(ballContactY - 0.01, ballContactY + 0.055, vWPos.y));", "  vec3 lit = col * diff * depthAO * contactFade + vec3(0.010, 0.052, 0.025);", "  gl_FragColor = vec4(lit, uOpacity);", "}"].join(`
+    var qi = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 0 }, uBallY: { value: 0 }, uKeyDir: { value: new e.Vector3(-2.5, 5, -2.5).normalize() }, uNoise3D: { value: jadeNoise3D } }, vertexShader: ["varying vec3 vWPos;", "varying vec3 vWNorm;", "void main(){", "  vec4 wp = modelMatrix * vec4(position, 1.0);", "  vWPos = wp.xyz;", "  vWNorm = normalize(mat3(modelMatrix) * (-normal));", "  gl_Position = projectionMatrix * viewMatrix * wp;", "}"].join(`
+`), fragmentShader: ["uniform float uOpacity;", "uniform float uBallY;", "uniform vec3 uKeyDir;", "varying vec3 vWPos;", "varying vec3 vWNorm;", JadeNoiseGLSL, "void main(){", "  vec3 p = vWPos + vec3(0.0, 0.6665, 0.0);", "  float w = _fbm3T3(p * 0.48 + vec3(1.4, -0.8, 2.1));", "  float f1 = _fbm3T(p * 0.72 + vec3(w * 1.25, -w * 1.05, w * 0.85));", "  float silk = pow(max(0.0, 1.0 - abs(f1 - 0.50) * 3.1), 1.9);", "  vec3 deepEm = vec3(0.005, 0.115, 0.036);", "  vec3 midEm  = vec3(0.015, 0.305, 0.092);", "  vec3 yangEm = vec3(0.028, 0.485, 0.145);", "  vec3 col = mix(deepEm, midEm, smoothstep(0.24, 0.76, f1));", "  col = mix(col, yangEm, clamp(silk * 0.65, 0.0, 1.0));", "  vec3 n = normalize(vWNorm);", "  float wrap = clamp((dot(n, uKeyDir) + 0.75) / 1.75, 0.0, 1.0);", "  float diff = 0.54 + 0.36 * wrap;", "  float depthAO = mix(0.66, 0.96, smoothstep(0.42, 0.672, vWPos.y));", "  float ballContactY = uBallY + 0.6787;", "  float contactFade = mix(0.76, 1.0, smoothstep(ballContactY - 0.01, ballContactY + 0.055, vWPos.y));", "  vec3 lit = col * diff * depthAO * contactFade + vec3(0.014, 0.082, 0.034);", "  gl_FragColor = vec4(lit, uOpacity);", "}"].join(`
 `), transparent: true, depthWrite: true, side: e.BackSide }), kl = new e.Mesh(new e.CylinderGeometry(Pe + 1e-3, Pe + 1e-3, 0.9, 96, 1, true), qi);
     kl.position.y = N + 2e-3 - 0.45, ea.add(kl);
-    var Bi = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 0 } }, vertexShader: "varying vec3 vWPos;void main(){vec4 wp=modelMatrix*vec4(position,1.0);vWPos=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}", fragmentShader: ["uniform float uOpacity;varying vec3 vWPos;", Ra, "void main(){", "  vec3 p = vWPos + vec3(0.0, 0.6665, 0.0);", "  float w = _fbm3(p * 0.85);", "  float f1 = _fbm3(p * 1.25 + vec3(w * 1.2, -w * 0.9, w * 0.7));", "  vec3 deepJade = vec3(0.009, 0.092, 0.044);", "  vec3 midJade  = vec3(0.024, 0.215, 0.098);", "  vec3 col = mix(deepJade, midJade, smoothstep(0.24, 0.78, f1));", "  gl_FragColor = vec4(col * 0.58, uOpacity);", "}"].join(`
+    var Bi = new e.ShaderMaterial({ uniforms: { uOpacity: { value: 0 }, uNoise3D: { value: jadeNoise3D } }, vertexShader: "varying vec3 vWPos;void main(){vec4 wp=modelMatrix*vec4(position,1.0);vWPos=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}", fragmentShader: ["uniform float uOpacity;varying vec3 vWPos;", JadeNoiseGLSL, "void main(){", "  vec3 p = vWPos + vec3(0.0, 0.6665, 0.0);", "  float w = _fbm3T3(p * 0.65);", "  float f1 = _fbm3T(p * 0.95 + vec3(w * 1.1, -w * 0.85, w * 0.65));", "  vec3 deepJade = vec3(0.005, 0.115, 0.036);", "  vec3 midJade  = vec3(0.015, 0.285, 0.086);", "  vec3 col = mix(deepJade, midJade, smoothstep(0.24, 0.78, f1));", "  gl_FragColor = vec4(col * 0.62, uOpacity);", "}"].join(`
 `), transparent: true, depthWrite: true }), Hi = new e.Mesh(new e.CircleGeometry(Pe + 0.02, 64), Bi);
-    Hi.rotation.x = -Math.PI / 2, Hi.position.y = N + 2e-3 - 0.89, ea.add(Hi), window.__moonCubeGroup = he, window.__moonTankMoonGroup = oe, window.__moonTankWoodGroup = ea, window.__moonCubeMats = [{ mat: sa, base: 0.1 }, { mat: Ia, base: 0.35 }, { mat: xo, base: 1, uniformOp: xo.uniforms.uOpacity }, { mat: Ln, base: 1, uniformOp: Ln.uniforms.uOpacity }, { mat: qn, base: 0.92, uniformOp: qn.uniforms.uOpacity }, { mat: Ja, base: 0.7 }, { mat: Li, base: 1, uniformOp: Li.uniforms.uOpacity }, { mat: qi, base: 1, uniformOp: qi.uniforms.uOpacity }, { mat: Bi, base: 1, uniformOp: Bi.uniforms.uOpacity }], window.__moonTankWaterSurf = Ft, window.__moonTankWaterSurfMat = Ja, window.__moonTankWaterVolMat = xo, window.__moonTankWaterBackMat = Ln, window.__moonTankFloorMat = qn, window.__moonTankCreatures = hl, window.__moonTankWaterVol = Ti, window.__moonBoxBase = ht;
+    Hi.rotation.x = -Math.PI / 2, Hi.position.y = N + 2e-3 - 0.89, ea.add(Hi), window.__moonCubeGroup = he, window.__moonTankMoonGroup = oe, window.__moonTankWoodGroup = ea, window.__moonCubeMats = [{ mat: sa, base: 0.1 }, { mat: Ia, base: 0.35 }, { mat: xo, base: 1, uniformOp: xo.uniforms.uOpacity }, { mat: Ln, base: 1, uniformOp: Ln.uniforms.uOpacity }, { mat: qn, base: 0.92, uniformOp: qn.uniforms.uOpacity }, { mat: Ja, base: 0.7 }, { mat: jadeMats[0], base: 1, uniformOp: jadeSharedOpacity }, { mat: jadeMats[3], base: 1 }, { mat: qi, base: 1, uniformOp: qi.uniforms.uOpacity }, { mat: Bi, base: 1, uniformOp: Bi.uniforms.uOpacity }], window.__moonTankWaterSurf = Ft, window.__moonTankWaterSurfMat = Ja, window.__moonTankWaterVolMat = xo, window.__moonTankWaterBackMat = Ln, window.__moonTankFloorMat = qn, window.__moonTankCreatures = hl, window.__moonTankWaterVol = Ti, window.__moonBoxBase = ht;
     var an = new e.MeshPhysicalMaterial({ color: 15691424, transparent: true, opacity: 0.8, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.15 }), Po = new e.Mesh(new e.TorusGeometry(0.7475, 0.2975, 48, 96), an);
     Po.rotation.x = -Math.PI / 2, Po.position.y = 0.62, Po.visible = u !== "wood", Po.receiveShadow = true, l.add(Po), window.__swimRing = Po;
     var ir = new e.Group(), Wd = $0, Id = new e.TextureLoader();
@@ -1571,9 +1683,9 @@ varying float vWaveH;
   #include <opaque_fragment>`);
     };
     var Xi = new e.MeshPhysicalMaterial({ color: 16777215, roughness: 0.14, metalness: 0, clearcoat: 0.52, clearcoatRoughness: 0.16, ior: 1.66, reflectivity: 0.65, envMapIntensity: 0.52 });
-    Xi.userData.uTopPress = { value: 0 };
+    Xi.userData.uTopPress = { value: 0 }, Xi.userData.uNoise3D = { value: jadeNoise3D };
     Xi.onBeforeCompile = function(t) {
-      t.uniforms.uTopPress = Xi.userData.uTopPress;
+      t.uniforms.uTopPress = Xi.userData.uTopPress, t.uniforms.uNoise3D = Xi.userData.uNoise3D;
       t.vertexShader = `varying vec3 vObjPos;
 varying vec3 vObjNorm;
 varying vec3 vViewObj;
@@ -1588,11 +1700,11 @@ varying vec3 vObjPos;
 varying vec3 vObjNorm;
 varying vec3 vViewObj;
 varying vec3 vJadeWPos;
-` + Ra + `
+` + JadeNoiseGLSL + `
 vec3 _jadeSample(vec3 p, float depth){
-  float nW = _fbm3(p * 1.25 + vec3(1.2, -0.8, 2.1));
-  float flow = _fbm3(p * 1.45 + vec3(nW * 1.35, -nW * 1.05, nW * 1.15));
-  float ribbon = _n3(p * 2.15 + vec3(flow * 1.4, -flow * 1.1, flow * 0.85));
+  float nW = _fbm3T3(p * 1.25 + vec3(1.2, -0.8, 2.1));
+  float flow = _fbm3T(p * 1.45 + vec3(nW * 1.35, -nW * 1.05, nW * 1.15));
+  float ribbon = _n3T(p * 2.15 + vec3(flow * 1.4, -flow * 1.1, flow * 0.85));
   float veinMask = smoothstep(0.38, 0.72, ribbon);
   float deepBand = smoothstep(0.58, 0.86, ribbon);
   float ridge = pow(max(0.0, 1.0 - abs(flow - 0.50) * 4.2), 2.4);
@@ -1603,11 +1715,11 @@ vec3 _jadeSample(vec3 p, float depth){
   float fd1 = dot(p, fn1) - 0.14 + 0.11 * nW;
   float fVeil = exp(-fd1 * fd1 * 52.0) * 0.32;
   col = mix(col, vec3(0.74, 0.745, 0.725), clamp(fVeil * smoothstep(0.05, 0.25, depth), 0.0, 0.38));
-  float hkD = abs(_n3(p * 3.4 + vec3(2.4, -1.1, 0.7)) - 0.50);
+  float hkD = abs(_n3T(p * 3.4 + vec3(2.4, -1.1, 0.7)) - 0.50);
   float hkMask = smoothstep(0.48, 0.74, nW) * exp(-fd1 * fd1 * 24.0);
   float hairline = pow(1.0 - clamp(hkD * 38.0, 0.0, 1.0), 3.0) * hkMask;
   col = mix(col, vec3(0.14, 0.15, 0.165), hairline * 0.45);
-  float snow = smoothstep(0.68, 0.92, _n3(p * 6.5 - vec3(nW * 1.5)));
+  float snow = smoothstep(0.68, 0.92, _n3T(p * 6.5 - vec3(nW * 1.5)));
   col = mix(col, vec3(0.78, 0.78, 0.76), snow * 0.18 * depth);
   return col;
 }
@@ -1616,11 +1728,14 @@ vec3 _jadeSample(vec3 p, float depth){
   vec3 vRay = normalize(vViewObj);
   vec3 nRefr = faceforward(normalize(vObjNorm), vRay, normalize(vObjNorm));
   vec3 refrRay = refract(vRay, nRefr, 1.0 / 1.66);
-  vec3 c0 = _jadeSample(jp0 + refrRay * 0.02, 0.05);
+` + (isMobile ? `  vec3 c0 = _jadeSample(jp0 + refrRay * 0.03, 0.08);
+  vec3 c1 = _jadeSample(jp0 + refrRay * 0.12, 0.45);
+  vec3 c2 = _jadeSample(jp0 + refrRay * 0.24, 0.90);
+  vec3 jVol = c0 * 0.42 + c1 * 0.36 + c2 * 0.22;` : `  vec3 c0 = _jadeSample(jp0 + refrRay * 0.02, 0.05);
   vec3 c1 = _jadeSample(jp0 + refrRay * 0.09, 0.30);
   vec3 c2 = _jadeSample(jp0 + refrRay * 0.18, 0.65);
   vec3 c3 = _jadeSample(jp0 + refrRay * 0.28, 1.00);
-  vec3 jVol = c0 * 0.34 + c1 * 0.30 + c2 * 0.22 + c3 * 0.14;
+  vec3 jVol = c0 * 0.34 + c1 * 0.30 + c2 * 0.22 + c3 * 0.14;`) + `
   diffuseColor.rgb *= jVol;`), t.fragmentShader = t.fragmentShader.replace("#include <opaque_fragment>", `  vec3 jVDir = normalize(vViewPosition);
   float jNdv = clamp(dot(normal, jVDir), 0.0, 1.0);
   float jRim = pow(1.0 - jNdv, 2.4);
@@ -1636,7 +1751,7 @@ vec3 _jadeSample(vec3 p, float depth){
   }
   #include <opaque_fragment>`);
     }, window.__moonMatMoon = on, window.__moonMatJade = Xi;
-    var Ee = new e.Mesh(new e.SphereGeometry(De, a ? 48 : 64, a ? 32 : 48), u === "wood" ? Xi : on), Wl = [[1 / 6, 0.75], [1 / 2, 0.75], [5 / 6, 0.75], [1 / 6, 0.25], [1 / 2, 0.25], [5 / 6, 0.25]], Il = Wl[Math.floor(Math.random() * Wl.length)], Rl = Il[0] * Math.PI * 2, Fi = (1 - Il[1]) * Math.PI, Vd = new e.Vector3(-Math.cos(Rl) * Math.sin(Fi), Math.cos(Fi), Math.sin(Rl) * Math.sin(Fi)), Od = new e.Quaternion().setFromUnitVectors(Vd, new e.Vector3(0, 1, 0)), Gd = new e.Quaternion().setFromAxisAngle(new e.Vector3(0, 1, 0), Math.random() * Math.PI * 2);
+    var Ee = new e.Mesh(new e.SphereGeometry(De, isMobile ? 48 : 64, isMobile ? 32 : 48), u === "wood" ? Xi : on), Wl = [[1 / 6, 0.75], [1 / 2, 0.75], [5 / 6, 0.75], [1 / 6, 0.25], [1 / 2, 0.25], [5 / 6, 0.25]], Il = Wl[Math.floor(Math.random() * Wl.length)], Rl = Il[0] * Math.PI * 2, Fi = (1 - Il[1]) * Math.PI, Vd = new e.Vector3(-Math.cos(Rl) * Math.sin(Fi), Math.cos(Fi), Math.sin(Rl) * Math.sin(Fi)), Od = new e.Quaternion().setFromUnitVectors(Vd, new e.Vector3(0, 1, 0)), Gd = new e.Quaternion().setFromAxisAngle(new e.Vector3(0, 1, 0), Math.random() * Math.PI * 2);
     Ee.quaternion.copy(Gd).multiply(Od), Ee.castShadow = true, Ee.receiveShadow = true, window.__moonRestQ = Ee.quaternion.clone(), l.add(Ee), window.__moonBall = Ee, window.__moonRim = f, R0();
     function Dl() {
       Ke = true;
@@ -1853,7 +1968,7 @@ vec3 _jadeSample(vec3 p, float depth){
         var camYaw = Math.atan2(z.position.x, z.position.z);
         for (var ci2 = 0; ci2 < window.__moonTankCreatures.length; ci2++) window.__moonTankCreatures[ci2].mesh.rotation.y = camYaw;
       }
-      if (typeof f < "u" && (f.position.y = N + 0.012), typeof xe < "u" && (xe.visible = u === "wood" && y > 0.01 && y < 0.99, Oe.uniforms.uOpacity.value = 1 - y, Oe.uniforms.uBallY.value = Ee.position.y), typeof qi < "u" && qi.uniforms && qi.uniforms.uBallY && (qi.uniforms.uBallY.value = Ee.position.y), Xi && Xi.userData && Xi.userData.uTopPress && (Xi.userData.uTopPress.value = u === "wood" ? oa * (1 - y) : 0), typeof vt < "u" && (vt.material.opacity = 1 - y), u === "moon" && (ve.color.lerpColors(Ad, Ld, y), ve.intensity = 0.85 + 0.25 * y, ia.color.lerpColors(qd, Bd, y), ia.intensity = 0.55 - 0.06 * y, Qe.color.lerpColors(Hd, Xd, y), Qe.intensity = 0.85, la.color.set(16764792), la.intensity = 0.62 + 0.55 * y, window.__moonEnvStudio && window.__moonEnvWarm)) {
+      if (typeof f < "u" && (f.position.y = N + 0.012), typeof xe < "u" && (xe.visible = u === "wood" && y > 0.01 && y < 0.99, Oe.uniforms.uOpacity.value = 1 - y, Oe.uniforms.uBallY.value = Ee.position.y), typeof jadeMats < "u" && (jadeMats[0].transparent = jadeMats[1].transparent = jadeMats[2].transparent = jadeMats[3].transparent = jadeMats[4].transparent = jadeMats[5].transparent = qi.transparent = Bi.transparent = y < 0.999), typeof qi < "u" && qi.uniforms && qi.uniforms.uBallY && (qi.uniforms.uBallY.value = Ee.position.y), Xi && Xi.userData && Xi.userData.uTopPress && (Xi.userData.uTopPress.value = u === "wood" ? oa * (1 - y) : 0), typeof vt < "u" && (vt.visible = y < 0.99, vt.material.opacity = 1 - y), u === "moon" && (ve.color.lerpColors(Ad, Ld, y), ve.intensity = 0.85 + 0.25 * y, ia.color.lerpColors(qd, Bd, y), ia.intensity = 0.55 - 0.06 * y, Qe.color.lerpColors(Hd, Xd, y), Qe.intensity = 0.85, la.color.set(16764792), la.intensity = 0.62 + 0.55 * y, window.__moonEnvStudio && window.__moonEnvWarm)) {
         var Ea = y > 0.35 ? window.__moonEnvStudio : window.__moonEnvWarm;
         l.environment !== Ea && (l.environment = Ea);
         var ko = y > 0.35 ? window.__moonEnvStudio : null;
@@ -2289,8 +2404,14 @@ vec3 _jadeSample(vec3 p, float depth){
         }
       }
       var Lc = Se !== 0 || ft || !!orbitPtr || Math.abs(orbitVelTheta) > 1e-3 || Math.abs(orbitVelPhi) > 1e-3 || Math.abs(ut) > 1e-3 || Math.abs(oa - Oa) > 1e-3 || Ke || H;
-      Lc && (i.render(l, z), Ke = false);
+      if (Lc) {
+        if (Math.abs(Ee.position.y - window.__moonLastShadY) > 1e-4 || window.__moonLastShadTheme !== u) {
+          i.shadowMap.needsUpdate = true, window.__moonLastShadY = Ee.position.y, window.__moonLastShadTheme = u;
+        }
+        i.render(l, z), Ke = false;
+      }
     }
+    window.__moonLastShadY = -999, window.__moonLastShadTheme = "";
     Bl();
   }
   function el() {

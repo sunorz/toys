@@ -210,9 +210,9 @@ try {
     }
     document.body.style.background = u === "wood" ? "#0B4A30" : "#2fa8dd";
     var a = document.querySelector('meta[name="theme-color"]');
-    a && (a.content = u === "wood" ? "#0B4A30" : "#2fa8dd"), Bo(), R0();
+    a && (a.content = u === "wood" ? "#0B4A30" : "#2fa8dd"), document.title = u === "wood" ? "玉汝于成 · Polished to Perfection" : "照顾月亮 · Take Care of the Moon", Bo(), R0();
   }
-  document.body.classList.toggle("moon-theme", u === "moon"), document.body.style.background = u === "wood" ? "#0B4A30" : "#2fa8dd";
+  document.body.classList.toggle("moon-theme", u === "moon"), document.body.style.background = u === "wood" ? "#0B4A30" : "#2fa8dd"; if (u === "wood") document.title = "玉汝于成 · Polished to Perfection";
   function R0() {
     try {
       var e = window.__moonBall, a = window.__moonRim;
@@ -2616,7 +2616,7 @@ vec3 _jadeSample(vec3 p, float depth){
     var h = guideLang === "en" ? "How to play" : "玩法引导";
     help.setAttribute("aria-label", h);
     help.setAttribute("title", h);
-    document.title = guideLang === "en" ? "Take Care of the Moon" : "照顾月亮 · Take Care of the Moon";
+    if (document.title !== "玉汝于成 · Polished to Perfection") document.title = guideLang === "en" ? "Take Care of the Moon" : "照顾月亮 · Take Care of the Moon";
     if (!box.hidden) render();
   }
   function geom(e) {

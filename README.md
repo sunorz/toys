@@ -6,7 +6,14 @@ A tiny Moon you can press, rub and spin — sink it in water, spin it, tap the r
 
 **Play online:** https://kkii.site/moon.html
 
-![Take Care of the Moon](screenshot.png)
+<p>
+  <img src="screenshots/moon-theme.jpg" alt="Moon theme" width="49%">
+  <img src="screenshots/moon-theme-3d.jpg" alt="Moon theme in 3D" width="49%">
+</p>
+<p>
+  <img src="screenshots/jade-theme.jpg" alt="Jade theme" width="49%">
+  <img src="screenshots/jade-theme-3d.jpg" alt="Jade theme in 3D" width="49%">
+</p>
 
 ## How to play
 
@@ -33,5 +40,3 @@ python3 -m http.server 8000
 - A single-page `index.html` with Three.js (`vendor/three.module.min.js`); textures and sounds live in `images/` and `audio/`.
 
 © 2026 Sunplace
-
-![I create, AI do](i-create-ai-do.png)

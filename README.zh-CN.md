@@ -6,7 +6,14 @@
 
 **在线玩：** https://kkii.site/moon.html
 
-![照顾月亮](screenshot.png)
+<p>
+  <img src="screenshots/moon-theme.jpg" alt="月亮主题" width="49%">
+  <img src="screenshots/moon-theme-3d.jpg" alt="月亮主题 3D" width="49%">
+</p>
+<p>
+  <img src="screenshots/jade-theme.jpg" alt="文玩玉石主题" width="49%">
+  <img src="screenshots/jade-theme-3d.jpg" alt="文玩玉石主题 3D" width="49%">
+</p>
 
 ## 玩法
 
@@ -33,5 +40,3 @@ python3 -m http.server 8000
 - 单页 `index.html` + Three.js（`vendor/three.module.min.js`），贴图与音效在 `images/` 与 `audio/`。
 
 © 2026 Sunplace
-
-![I create, AI do](i-create-ai-do.png)

@@ -6,7 +6,7 @@ A tiny Moon you can press, rub and spin — sink it in water, spin it, tap the r
 
 **在线玩 / Play online:** https://kkii.site/moon.html
 
-![照顾月亮 / Take Care of the Moon](images/moon-surface.jpg)
+![照顾月亮 / Take Care of the Moon](screenshot.png)
 
 ## 玩法
 
